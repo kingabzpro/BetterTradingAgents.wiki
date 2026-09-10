@@ -464,7 +464,9 @@ shows it as plain context; old runs parse with `regime unknown`.
 
 **Why now.** Cheap, deterministic, and it makes the track record more honest
 (scoped by regime) before P2.1 starts producing the live decision stream that
-evaluation will depend on.
+evaluation will depend on. Momentum payoffs are regime-dependent and crash in
+rebound regimes (Daniel & Moskowitz 2016), so an unscoped momentum-flavored
+track record is exactly the thing users would over-trust.
 
 ## P2 - Connect safely and operate reliably
 
@@ -635,6 +637,29 @@ to this roadmap:
 - [TradingAgents upstream repo and changelog](https://github.com/TauricResearch/TradingAgents)
   (2026 releases fixed look-ahead and point-in-time issues in macro,
   sentiment, and decision-log memory)
+
+### Foundations
+
+Each backs a subsystem that already ships:
+
+- [Multiagent Debate (Du et al., ICML 2024)](https://arxiv.org/abs/2305.14325) -
+  debate between LLM instances improves factuality and reasoning; the bull/bear
+  structure and its rebuttal round.
+- [FinMem (Yu et al., 2023)](https://arxiv.org/abs/2311.13743) - layered memory
+  and character for LLM trading agents; the ancestor of this project's graded
+  decision memory.
+- [Can LLMs Express Their Uncertainty? (Xiong et al., 2023)](https://arxiv.org/abs/2306.13063) -
+  elicited LLM confidence is systematically miscalibrated; why P1.1 scores
+  confidence against realized outcomes instead of trusting the number.
+- [Can ChatGPT Forecast Stock Price Movements? (Lopez-Lira & Tang, 2023)](https://arxiv.org/abs/2304.07619) -
+  news sentiment carries return predictability LLMs can extract; the news and
+  sentiment analysts.
+- [Momentum Crashes (Daniel & Moskowitz, 2016)](https://business.columbia.edu/faculty/research/momentum-crashes) -
+  momentum payoffs are regime-dependent and crash in rebounds; the volatility
+  scaling in discovery's score and the regime scoping in P1.7.
+- [FrugalGPT (Chen et al., 2023)](https://arxiv.org/abs/2305.05176) - most of
+  the quality at a fraction of the cost by matching model strength to task;
+  the per-role model split and the per-run cost estimate.
 
 ### Recent research (2025-2026)
 
