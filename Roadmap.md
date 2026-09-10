@@ -479,8 +479,9 @@ three months on three tickers because each prediction costs 11 LLM calls and
 that the window had few pullbacks; the upstream repo has since shipped
 look-ahead and point-in-time fixes across macro, sentiment, and memory. In
 other words, short historical replays cannot carry the weight, and the
-field's evaluation frontier (live agent arenas) has moved to real-time
-paper trading. A connected paper account is therefore not just a product
+field's evaluation frontier has moved to real-time paper trading (Agent
+Market Arena, arXiv 2510.11695, runs exactly this kind of lifelong live
+benchmark). A connected paper account is therefore not just a product
 feature: it is the only feedback loop that can grow a decision sample large
 enough for the calibration and holdout machinery to mean something.
 
@@ -551,7 +552,8 @@ without exposing sensitive payloads.
 
 ## Explicitly deferred
 
-- More analyst personas: measure the five current researchers first.
+- More analyst personas: measure the five current researchers first
+  (per-component attribution and cost awareness, arXiv 2603.27539).
 - More than two debate rounds: only ship if the paired holdout experiment wins.
 - Trader risk personalities (aggressive / neutral / conservative, as in the
   paper's trader variants): do not build as a feature; if ever explored, add
@@ -601,6 +603,23 @@ to this roadmap:
   the argument for P2.1 as an evaluation harness, not just a trading feature.
 - **The paper's tool breadth includes macro inputs this project lacks.** P1.7
   adds the minimal deterministic version of that context without a new agent.
+- **Recent evaluation research confirms the honesty bets.** Profit Mirage
+  (arXiv 2510.07920) shows information leakage materially inflates reported
+  LLM-agent profits; Look-Ahead-Bench (arXiv 2601.13770) standardizes
+  point-in-time testing; Summoning the Oracle (arXiv 2605.24564) documents
+  look-ahead living in the weights themselves. That is the argument for
+  P1.2's defaults (no current-vintage fundamentals, mock-first replays, the
+  `memorization_risk` flag on `--llm`) staying exactly as strict as they are.
+- **Evaluation reliability work names coordination primacy and cost
+  awareness** (arXiv 2603.27539): multi-agent gains must be attributed per
+  component and weighed against token cost. The paired harness and the
+  per-run cost estimate are the instruments for that; adding analyst
+  personas before per-analyst attribution wins would be exactly the failure
+  mode the paper warns about.
+- **Live arenas are where agent evaluation now happens.** Agent Market
+  Arena (arXiv 2510.11695, also at ACM) runs a lifelong real-time benchmark
+  because short replays cannot support the claims. P2.1's paper loop is
+  this project's private version of the same instrument.
 
 ## Research references
 
@@ -616,3 +635,24 @@ to this roadmap:
 - [TradingAgents upstream repo and changelog](https://github.com/TauricResearch/TradingAgents)
   (2026 releases fixed look-ahead and point-in-time issues in macro,
   sentiment, and decision-log memory)
+
+### Recent research (2025-2026)
+
+- [When Agents Trade: Live Multi-Market Trading Benchmark for LLM Agents
+  (Agent Market Arena)](https://arxiv.org/abs/2510.11695)
+  ([ACM version](https://dl.acm.org/doi/10.1145/3774904.3792821)) - the first
+  lifelong, real-time benchmark for LLM trading agents; why evaluation moved
+  from replays to live loops.
+- [Toward Reliable Evaluation of LLM-Based Financial Multi-Agent Systems:
+  Taxonomy, Coordination Primacy, and Cost Awareness](https://arxiv.org/abs/2603.27539)
+  - multi-agent gains need per-component attribution weighed against token
+  cost; the evidence behind the paired harness, the cost estimate, and the
+  measure-before-personas rule.
+- [Profit Mirage: Revisiting Information Leakage in LLM-based Financial
+  Agents](https://arxiv.org/abs/2510.07920) - leakage inflates reported agent
+  profits; the reason P1.2 excludes non-point-in-time inputs by default.
+- [Look-Ahead-Bench](https://arxiv.org/abs/2601.13770) - a standardized
+  benchmark of look-ahead bias in point-in-time finance LLMs.
+- [Summoning the Oracle to Slay It](https://arxiv.org/abs/2605.24564) -
+  parametric look-ahead (bias inside the weights), which is why `--llm`
+  replays carry `memorization_risk: high`.
