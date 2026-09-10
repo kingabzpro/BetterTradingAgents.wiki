@@ -86,6 +86,15 @@ Already shipped:
   inconclusive results, and `--paired` compares two runs differing in exactly
   one dimension (depth, rebuttals, forecast, sentiment, model) over a shared
   cache with a paired-difference interval
+- estimated model cost per run (first slice of the P2.2 run metrics): every
+  result carries a per-role `cost_estimate` priced against a dated list-price
+  table (`app/cost.py`; `LLM_PRICE_IN`/`OUT` override for custom endpoints),
+  shown on result cards, the run summary, and the Runs page, with `cost
+  unknown` instead of a wrong number for unpriced models
+- first-run onboarding: an interactive setup wizard (`uv run setup`, stdlib
+  only, provider presets with verified endpoints, optional one-token key
+  test) plus `uv run app` / `uv run test` entry points, and this wiki as the
+  documentation home (deep guides moved out of the README)
 - estimated model cost per run (first slice of the P2.2 run metrics): each
   result carries a `cost_estimate` priced per role from recorded token usage
   against a dated list-price table (`app/cost.py`; `LLM_PRICE_IN`/`OUT`
@@ -107,6 +116,7 @@ Already shipped:
 | P1.4 | Watchlist and decision-change workflow | Product UX | M | After P0 |
 | P1.5 | Compare decisions with visual price context | Product UX | M | After P1.4 |
 | P1.6 | Find, filter, print, and export research | Workspace UX | S-M | After P0 |
+| P1.7 | Deterministic market-regime context on every decision | Data + UI | S | Anytime after P0 |
 | P2.1 | Direct paper-trading result loop | Integration | L | After P1.1-P1.3 |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
 
@@ -332,6 +342,11 @@ baseline, holdout dates, sample size, costs, and uncertainty.
 but five highly correlated technology positions can pass those limits while still
 behaving like one concentrated bet.
 
+**Evidence.** TradingAgents credits its dedicated risk-management team as
+"pivotal" for mitigating risk; this project keeps that oversight deterministic
+(`app/risk.py`, no risk-agent LLM), so the paper's finding is an argument for
+finishing this item before any execution path, not for adding a risk persona.
+
 **Build.**
 
 - Extend the deterministic risk snapshot with sector concentration, largest-name
@@ -423,12 +438,51 @@ research they reviewed.
 server round trip. Printed briefs remain legible in grayscale, downloaded files
 match the visible scope, and all controls work at 320 px and with a keyboard.
 
+### P1.7 Deterministic market-regime context
+
+**Problem.** Every decision is made with no stated view of the tape it will trade
+into: the same BUY reads the same in a calm uptrend and a high-volatility
+drawdown. The paper's analysts consume macro-series tools (for example FRED)
+for exactly this context; this project has no macro input at all, and users
+cannot tell after the fact which regime their recorded calls were made in.
+
+**Build.**
+
+- Compute one small regime snapshot from data already fetched or nearly free:
+  SPY above/below its 200-day average, a VIX band, and market breadth if
+  already derivable; no new provider dependency for the first version.
+- Print it as a context line beside every result (and in the run header), not
+  as an alert and not as an LLM input change in v1.
+- Store the regime label with every recorded decision so calibration and
+  backtest reports can scope outcomes by regime later; do not pool regimes
+  silently, exactly like outlook and depth are scoped today.
+- Revisit feeding the regime into the manager dossier only after the paired
+  harness can measure it as a single-change dimension.
+
+**Acceptance.** Every new decision records a regime label; the results page
+shows it as plain context; old runs parse with `regime unknown`.
+
+**Why now.** Cheap, deterministic, and it makes the track record more honest
+(scoped by regime) before P2.1 starts producing the live decision stream that
+evaluation will depend on.
+
 ## P2 - Connect safely and operate reliably
 
 ### P2.1 Alpaca paper trading
 
 **Scope.** Paper accounts only. Real-money endpoints, automated submission, options,
 short selling, and background strategy execution are explicitly out of scope.
+
+**Evaluation rationale.** The TradingAgents paper benchmarks over roughly
+three months on three tickers because each prediction costs 11 LLM calls and
+20+ tool calls, and its own Sharpe ratios (5.6-8.2) come with an author note
+that the window had few pullbacks; the upstream repo has since shipped
+look-ahead and point-in-time fixes across macro, sentiment, and memory. In
+other words, short historical replays cannot carry the weight, and the
+field's evaluation frontier (live agent arenas) has moved to real-time
+paper trading. A connected paper account is therefore not just a product
+feature: it is the only feedback loop that can grow a decision sample large
+enough for the calibration and holdout machinery to mean something.
 
 **Direction.** Move away from the manually maintained demo portfolio as the primary
 feedback loop. Once a paper account is connected, its cash, positions, orders, and
@@ -499,6 +553,10 @@ without exposing sensitive payloads.
 
 - More analyst personas: measure the five current researchers first.
 - More than two debate rounds: only ship if the paired holdout experiment wins.
+- Trader risk personalities (aggressive / neutral / conservative, as in the
+  paper's trader variants): do not build as a feature; if ever explored, add
+  `personality` as a paired-experiment dimension and let the holdout verdict
+  decide.
 - Live chain-of-thought UI: the current optional token stream is mostly final JSON
   and should remain off by default.
 - Real-money trading or unattended orders: outside this educational project's
@@ -520,6 +578,30 @@ without exposing sensitive payloads.
 | Paper execution | P1.3 and P2.1 complete; duplicate, partial-fill, rejection, and cancel tests pass |
 | Shared deployment | P2.2 complete; owner isolation and migration rollback are tested |
 
+## Research anchors
+
+What the TradingAgents paper (arXiv 2412.20138, v7) actually supports, mapped
+to this roadmap:
+
+- **Agentic debate, reflection, and risk oversight are the load-bearing parts.**
+  The paper's discussion names the reflective agent and the dedicated risk
+  team as "pivotal". This project already ships debate with rebuttals and
+  graded decision memory; the deterministic risk gate is this project's
+  deliberate, testable stand-in for the paper's risk team, and P1.3 extends
+  it to concentration before any execution exists.
+- **The paper's headline numbers are not a benchmark to chase.** Three months,
+  three tickers, cost-limited (11 LLM calls + 20+ tool calls per prediction),
+  Sharpe 5.6-8.2 flagged by the authors themselves as window artifacts, and an
+  upstream 2026 release fixing look-ahead bugs in macro, sentiment, and memory
+  inputs. This is why P1.2 refuses current-vintage fundamentals, demands
+  baselines, holdouts, and bootstrap intervals, and why no result here should
+  be promoted on a thin sample.
+- **Evaluation has moved to live loops.** Community benchmarking now centers
+  on real-time agent arenas rather than longer historical replays, which is
+  the argument for P2.1 as an evaluation harness, not just a trading feature.
+- **The paper's tool breadth includes macro inputs this project lacks.** P1.7
+  adds the minimal deterministic version of that context without a new agent.
+
 ## Research references
 
 - [FINRA 2026 GenAI guidance](https://www.finra.org/rules-guidance/guidance/reports/2026-finra-annual-regulatory-oversight-report/gen-ai)
@@ -530,3 +612,7 @@ without exposing sensitive payloads.
 - [Alpaca paper trading documentation](https://docs.alpaca.markets/us/docs/paper-trading)
 - [Alpaca order lifecycle documentation](https://docs.alpaca.markets/us/docs/working-with-orders)
 - [TradingAgents paper](https://arxiv.org/html/2412.20138v5)
+- [TradingAgents paper, current version](https://arxiv.org/abs/2412.20138)
+- [TradingAgents upstream repo and changelog](https://github.com/TauricResearch/TradingAgents)
+  (2026 releases fixed look-ahead and point-in-time issues in macro,
+  sentiment, and decision-log memory)
