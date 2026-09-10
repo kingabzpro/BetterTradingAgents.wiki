@@ -30,6 +30,6 @@ Mock mode is the default: free and deterministic. `--llm` runs the real agents a
 
 ## Reports and cache
 
-Reports land in [`docs/backtests/`](https://github.com/kingabzpro/BetterTradingAgents/tree/main/docs/backtests) as JSON + markdown; snapshots are cached in SQLite (`BACKTEST_CACHE`, and `BACKTEST_OFFLINE=1` makes cache misses fail instead of hitting the network), so re-runs with a warm cache make zero network calls. `uv run python scripts/backtest_smoke.py` regenerates the 3-ticker baseline report.
+Reports land in [`backtests/`](https://github.com/kingabzpro/BetterTradingAgents/tree/main/backtests) as JSON + markdown; snapshots are cached in SQLite (`BACKTEST_CACHE`, and `BACKTEST_OFFLINE=1` makes cache misses fail instead of hitting the network), so re-runs with a warm cache make zero network calls. `uv run python scripts/backtest_smoke.py` regenerates the 3-ticker baseline report.
 
-The committed holdout report is [`docs/backtests/report-holdout.md`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/docs/backtests/report-holdout.md); its verdict honestly reports the sample as too small to promote.
+The committed holdout report is [`backtests/report-holdout.md`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/backtests/report-holdout.md); its verdict honestly reports the sample as too small to promote.

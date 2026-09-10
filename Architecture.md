@@ -62,7 +62,8 @@ static/          vanilla HTML + ES-module JS + per-page CSS, no build step
   css/           base.css (tokens, chrome, shared components) plus one sheet
                  per page: analysis, history, portfolio
 scripts/         offline checks + the setup wizard (uv run test / uv run setup)
-docs/            backtest reports and screenshots
+backtests/       generated backtest reports, manifests, and the snapshot cache
+static/          app assets; README screenshots live in static/screenshots
 ```
 
 ## TimeGPT forecasting

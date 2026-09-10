@@ -2,7 +2,7 @@ BetterTradingAgents is a real-time, multi-agent AI stock research and paper-trad
 
 This wiki holds the deep documentation. The [README](https://github.com/kingabzpro/BetterTradingAgents) stays short on purpose: install, run, and a tour of the app. Everything else lives here.
 
-![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/docs/screenshots/home.png)
+![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/home.png)
 
 ## Quick start
 

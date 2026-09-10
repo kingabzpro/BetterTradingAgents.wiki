@@ -100,5 +100,5 @@ Fractions of total equity applied to every BUY.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BACKTEST_CACHE` | `docs/backtests/cache.db` | SQLite snapshot cache location (gitignored) |
+| `BACKTEST_CACHE` | `backtests/cache.db` | SQLite snapshot cache location (gitignored) |
 | `BACKTEST_OFFLINE` | `0` | `1` makes cache misses fail instead of hitting the network (proves warm re-runs are truly offline) |
