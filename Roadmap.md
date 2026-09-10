@@ -632,52 +632,43 @@ to this roadmap:
 - [Investor.gov asset allocation and diversification guide](https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset)
 - [Alpaca paper trading documentation](https://docs.alpaca.markets/us/docs/paper-trading)
 - [Alpaca order lifecycle documentation](https://docs.alpaca.markets/us/docs/working-with-orders)
-- [TradingAgents paper](https://arxiv.org/html/2412.20138v5)
-- [TradingAgents paper, current version](https://arxiv.org/abs/2412.20138)
-- [TradingAgents upstream repo and changelog](https://github.com/TauricResearch/TradingAgents)
-  (2026 releases fixed look-ahead and point-in-time issues in macro,
-  sentiment, and decision-log memory)
+### The foundation
 
-### Foundations
+- [TradingAgents: Multi-Agents LLM Financial Trading Framework](https://arxiv.org/abs/2412.20138) -
+  the multi-agent design this project improves on; its 2026 upstream releases
+  fixed look-ahead issues in macro, sentiment, and memory, evidence for this
+  project's stricter replay defaults.
 
-Each backs a subsystem that already ships:
+### Subsystem evidence
 
 - [Multiagent Debate (Du et al., ICML 2024)](https://arxiv.org/abs/2305.14325) -
-  debate between LLM instances improves factuality and reasoning; the bull/bear
-  structure and its rebuttal round.
-- [FinMem (Yu et al., 2023)](https://arxiv.org/abs/2311.13743) - layered memory
-  and character for LLM trading agents; the ancestor of this project's graded
-  decision memory.
+  debate between LLMs improves factuality; the bull/bear structure.
 - [Can LLMs Express Their Uncertainty? (Xiong et al., 2023)](https://arxiv.org/abs/2306.13063) -
-  elicited LLM confidence is systematically miscalibrated; why P1.1 scores
-  confidence against realized outcomes instead of trusting the number.
+  elicited LLM confidence is miscalibrated; why P1.1 grades outcomes.
 - [Can ChatGPT Forecast Stock Price Movements? (Lopez-Lira & Tang, 2023)](https://arxiv.org/abs/2304.07619) -
-  news sentiment carries return predictability LLMs can extract; the news and
-  sentiment analysts.
+  news sentiment carries return predictability; the news and sentiment analysts.
+- [Returns to Buying Winners (Jegadeesh & Titman, 1993)](https://ideas.repec.org/r/bla/jfinan/v48y1993i1p65-91.html) -
+  formation momentum; the core of discovery's score.
 - [Momentum Crashes (Daniel & Moskowitz, 2016)](https://business.columbia.edu/faculty/research/momentum-crashes) -
-  momentum payoffs are regime-dependent and crash in rebounds; the volatility
-  scaling in discovery's score and the regime scoping in P1.7.
-- [FrugalGPT (Chen et al., 2023)](https://arxiv.org/abs/2305.05176) - most of
-  the quality at a fraction of the cost by matching model strength to task;
-  the per-role model split and the per-run cost estimate.
+  momentum payoffs are regime-dependent; P1.7 and volatility scaling.
+- [Momentum Has Its Moments (Barroso & Santa-Clara, 2015)](https://ideas.repec.org/a/eee/jfinec/v116y2015i1p111-120.html) -
+  volatility-scaled momentum; discovery's risk-managed score.
+- [FrugalGPT (Chen et al., 2023)](https://arxiv.org/abs/2305.05176) -
+  match model strength to task cost; per-role models and the cost estimate.
 
-### Recent research (2025-2026)
+Component-level citations for the discovery score (path smoothness, 52-week
+high) live on the Architecture page.
 
-- [When Agents Trade: Live Multi-Market Trading Benchmark for LLM Agents
-  (Agent Market Arena)](https://arxiv.org/abs/2510.11695)
-  ([ACM version](https://dl.acm.org/doi/10.1145/3774904.3792821)) - the first
-  lifelong, real-time benchmark for LLM trading agents; why evaluation moved
-  from replays to live loops.
-- [Toward Reliable Evaluation of LLM-Based Financial Multi-Agent Systems:
-  Taxonomy, Coordination Primacy, and Cost Awareness](https://arxiv.org/abs/2603.27539)
-  - multi-agent gains need per-component attribution weighed against token
-  cost; the evidence behind the paired harness, the cost estimate, and the
+### Evaluation honesty (2025-2026)
+
+- [When Agents Trade / Agent Market Arena](https://arxiv.org/abs/2510.11695) -
+  the first lifelong live benchmark for trading agents; P2.1 is this project's
+  private version.
+- [Reliable Evaluation of Financial Multi-Agent Systems](https://arxiv.org/abs/2603.27539) -
+  coordination primacy and cost awareness; the paired harness and the
   measure-before-personas rule.
-- [Profit Mirage: Revisiting Information Leakage in LLM-based Financial
-  Agents](https://arxiv.org/abs/2510.07920) - leakage inflates reported agent
-  profits; the reason P1.2 excludes non-point-in-time inputs by default.
-- [Look-Ahead-Bench](https://arxiv.org/abs/2601.13770) - a standardized
-  benchmark of look-ahead bias in point-in-time finance LLMs.
-- [Summoning the Oracle to Slay It](https://arxiv.org/abs/2605.24564) -
-  parametric look-ahead (bias inside the weights), which is why `--llm`
-  replays carry `memorization_risk: high`.
+- [Profit Mirage](https://arxiv.org/abs/2510.07920) -
+  information leakage inflates reported agent profits; P1.2's defaults (see
+  also arXiv 2601.13770 for standardized point-in-time testing and arXiv
+  2605.24564 for bias inside the weights, the reason `--llm` replays carry
+  `memorization_risk: high`).

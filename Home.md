@@ -31,22 +31,17 @@ No LLM key? The complete workflow runs in clearly labeled rule-based mock mode o
 
 ## Research backing
 
-The project stands on published research, and each finding shapes the
-[Roadmap](Roadmap):
+- [TradingAgents: Multi-Agents LLM Financial Trading Framework](https://arxiv.org/abs/2412.20138) -
+  the multi-agent design this project improves on: parallel research, bull/bear
+  debate, risk oversight, and reflection.
+- [Jegadeesh & Titman (1993)](https://ideas.repec.org/r/bla/jfinan/v48y1993i1p65-91.html) and
+  [Barroso & Santa-Clara (2015)](https://ideas.repec.org/a/eee/jfinec/v116y2015i1p111-120.html) -
+  the formation momentum and volatility scaling behind the discovery score.
 
-- [TradingAgents: Multi-Agents LLM Financial Trading Framework](https://arxiv.org/abs/2412.20138)
-  ([upstream repo](https://github.com/TauricResearch/TradingAgents)) - the multi-agent design
-  this project improves on: parallel research, bull/bear debate, risk oversight, and
-  reflection. See the Roadmap's Research anchors for what the paper supports and where its
-  evaluation falls short.
-- [Jegadeesh & Titman (1993), Returns to Buying Winners](https://ideas.repec.org/r/bla/jfinan/v48y1993i1p65-91.html) -
-  3-6 month formation momentum, the core of the discovery score.
-- George & Hwang (2004), The 52-Week High and Momentum Investing - nearness to the yearly
-  high as a momentum signal that does not revert.
-- [Da, Gurun & Warachka (2014), Frog in the Pan](https://ideas.repec.org/a/oup/rfinst/v27y2014i7p2171-2218..html) -
-  path smoothness: steady climbs beat jumpy spikes with the same total return.
-- [Barroso & Santa-Clara (2015), Momentum Has Its Moments](https://ideas.repec.org/a/eee/jfinec/v116y2015i1p111-120.html) -
-  volatility scaling on the momentum term to cut crash risk.
+The curated list, and how each finding shapes the plan, is on the
+[Roadmap](Roadmap) (subsystem evidence, evaluation honesty, and the paper's
+limits); component-level discovery citations live on the
+[Architecture](Architecture) page.
 
 ## The short version
 
