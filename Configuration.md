@@ -80,13 +80,16 @@ All optional; each has a built-in fallback.
 
 ## Risk gate
 
-Fractions of total equity applied to every BUY.
+Fractions of total equity applied to every BUY. The last row is a
+warning-only correlated-exposure brake (roadmap P1.3): it flags a BUY
+whose group exposure breaches the cap, it never blocks the trade.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `MAX_POSITION_PCT` | `0.10` | Max fraction of equity in one ticker |
 | `MAX_INVESTED_PCT` | `0.60` | Max fraction of equity invested |
 | `MIN_CASH_PCT` | `0.10` | Min cash buffer after a BUY |
+| `MAX_CORRELATED_PCT` | `0.25` | Cap on the BUY ticker plus holdings whose daily returns correlate at/above 0.7 (`app/risk.py`); past it the result carries a concentration warning with before/after exposure. Missing price history reports `unknown` instead of a clean pass |
 
 ## Decision memory and calibration
 

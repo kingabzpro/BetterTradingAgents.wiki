@@ -4,7 +4,7 @@ The roadmap moved here from `docs/ROADMAP.md` in the main repository; backtest r
 
 
 Practical next steps for turning the current research demo into a trustworthy
-decision workspace. Last updated: 2026-09-10.
+decision workspace. Last updated: 2026-09-23.
 
 This roadmap is ordered by user value and risk reduction, not novelty. The app
 already has enough agents. The next releases should make existing analysis easier
@@ -86,6 +86,15 @@ Already shipped:
   inconclusive results, and `--paired` compares two runs differing in exactly
   one dimension (depth, rebuttals, forecast, sentiment, model) over a shared
   cache with a paired-difference interval
+- portfolio concentration risk (ROADMAP P1.3): a sized BUY is checked against
+  the holdings whose daily returns correlate with it at/above 0.7
+  (`concentration_check` in `app/risk.py`, pure Python), and when the
+  correlated group plus the suggested size would pass `MAX_CORRELATED_PCT`
+  (default 25% of equity) the result carries a warning-only concentration
+  flag with before/after exposure; missing price history reports
+  `concentration unknown` instead of a clean pass, the `ConcentrationCheck`
+  object carries `ok` / `high` / `unknown` (absent on pre-P1.3 results), and
+  the result card renders the warning beside the risk flags
 - estimated model cost per run (first slice of the P2.2 run metrics): every
   result carries a per-role `cost_estimate` priced against a dated list-price
   table (`app/cost.py`; `LLM_PRICE_IN`/`OUT` override for custom endpoints),
@@ -112,7 +121,7 @@ Already shipped:
 | P0.3 | Accessible, mobile-safe core journey | UI quality | S-M | Done (2026-09-09) |
 | P1.1 | Historical confidence calibration | Logic + evaluation | M | Done (2026-09-09) |
 | P1.2 | Honest experiment and backtest workflow | Evaluation | M | Done (2026-09-09) |
-| P1.3 | Portfolio-level concentration risk | Risk logic + UI | M | Before execution |
+| P1.3 | Portfolio-level concentration risk | Risk logic + UI | M | Done (2026-09-23) |
 | P1.4 | Watchlist and decision-change workflow | Product UX | M | After P0 |
 | P1.5 | Compare decisions with visual price context | Product UX | M | After P1.4 |
 | P1.6 | Find, filter, print, and export research | Workspace UX | S-M | After P0 |
@@ -337,6 +346,23 @@ reports contain no current-vintage fundamentals. Every comparison states the
 baseline, holdout dates, sample size, costs, and uncertainty.
 
 ### P1.3 Portfolio-level concentration risk
+
+**Status: complete (2026-09-23).** Shipped as the deterministic correlation
+helpers and `concentration_check` in `app/risk.py` (Pearson correlation of
+daily returns at or above 0.7 over at least 20 overlapping observations; no
+risk-agent LLM and no new numerical dependency), the correlated-group cap
+`MAX_CORRELATED_PCT` (default 25% of equity), a warning-only flag with
+before/after exposure appended to `risk_flags`, the `ConcentrationCheck`
+object on `StockAnalysis` (`status` of `ok` / `high` / `unknown`; `None` = not
+checked, so pre-P1.3 results render nothing), held-ticker closes fetched once
+per run and shared across tickers (`fetch_held_closes` in `app/workflow.py`,
+wired in `app/runs.py`), the Concentration warning / Concentration unknown
+block beside the risk flags in `static/js/render.js`, and the concentration
+tests in `scripts/check_risk.py` plus UI-hook checks in
+`scripts/check_trust_ui.py`. Missing price history reports `unknown`, never a
+clean pass. The configurable sector-cap brake stays open for a later pass: it
+needs a sector data source the app does not have today, and the correlation
+warning alone satisfies the acceptance line. Kept below for the record.
 
 **Problem.** Current risk rules cap each ticker, total invested capital, and cash,
 but five highly correlated technology positions can pass those limits while still
