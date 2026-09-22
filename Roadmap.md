@@ -126,6 +126,7 @@ Already shipped:
 | P1.5 | Compare decisions with visual price context | Product UX | M | After P1.4 |
 | P1.6 | Find, filter, print, and export research | Workspace UX | S-M | After P0 |
 | P1.7 | Deterministic market-regime context on every decision | Data + UI | S | Anytime after P0 |
+| P1.8 | Typed fast judgments with TypeSafe Jev | Logic + evaluation | M | Anytime after P0 |
 | P2.1 | Direct paper-trading result loop | Integration | L | After P1.1-P1.3 |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
 
@@ -493,6 +494,66 @@ shows it as plain context; old runs parse with `regime unknown`.
 evaluation will depend on. Momentum payoffs are regime-dependent and crash in
 rebound regimes (Daniel & Moskowitz 2016), so an unscoped momentum-flavored
 track record is exactly the thing users would over-trust.
+
+### P1.8 Typed fast judgments with TypeSafe Jev
+
+**Problem.** Every semantic judgment in the pipeline is a full generative LLM
+call costing seconds and priced output tokens, even where the app needs a typed
+decision rather than prose: is this chat question answerable from the run's
+research at all, is the crowd chatter even about this ticker, does the evidence
+actually support `would_upgrade_if`. Today the manager chat pays the strongest
+model to field questions the research cannot support, and "confidence" is
+whatever a generative model chose to assert.
+
+**Direction.** TypeSafe's [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev)
+(2026-09-15) is the first "System One" model: a non-autoregressive parallel
+sampler trained with Reinforcement Learning for Calibrated Decisions. It takes
+structured state plus typed questions (Noul yes/no probabilities, Choice
+distributions, Score levels) and returns typed answers with calibrated
+probabilities in a reported 70-500 ms at $0.042/MTok input with free output,
+and it cannot generate free text ([docs](https://docs.typesafe.ai/llms.txt),
+[primitives](https://docs.typesafe.ai/primitives.md)). The app already owns the
+rig to test a calibration claim honestly: the frozen success event, reliability
+tables, and Brier loss from P1.1, fed by decision memory graded against SPY.
+Jev is in early access; the Python SDK is `typesafe-sdk` (`AsyncTypeSafeClient`,
+`TYPESAFE_API_KEY`, one `system_one` call carrying state and all questions).
+
+**Build.**
+
+- Add `TYPESAFE_API_KEY` (plus a base-URL override) to settings and a thin
+  client behind the existing best-effort provider pattern: unset key or any
+  failure means the feature is off, never a broken run. No new heavy
+  dependency: httpx is already in the tree, so v1 can speak the HTTP API
+  directly and skip the SDK until it earns its place.
+- Record every Jev judgment where its consumers can audit it: question id, the
+  state that was sent, the typed answer with probabilities, and the threshold
+  that acted on it, exactly like sources, cost estimates, and the forecast
+  assessment are recorded today.
+- Chat intake gate (first slice): one Noul over the run's research summary and
+  the user's question, used with confidence-gated routing - low probability or
+  low confidence refuses before the manager model is paid, with the same plain
+  "beyond the research" reply the chat already gives.
+- Second opinions, not replacements: ask Jev the same frozen success-event
+  question the manager is graded on, record it beside `probability_beat_spy`
+  with its own provenance, and let `app/calibration.py` score manager vs Jev
+  with reliability tables and Brier loss. No decision path reads Jev's number
+  until its calibration earns it on a mature sample.
+- Only after measurement, consider Jev for the thin-chatter relevance Noul and
+  debate-evidence selection; the five researchers stay CrewAI LLM agents. The
+  intent-routing pattern (deterministic logic, specialist LLM, or refuse)
+  describes the target shape: Jev handles the cheap gate, not the argument.
+
+**Acceptance.** With no key, nothing changes. With a key, an out-of-scope chat
+question is refused in under a second without an LLM call; every recorded
+judgment carries question, state, probabilities, and threshold;
+`uv run python -m app.calibration` reports Jev's calibration beside the
+manager's; and no Jev failure blocks a run or a chat reply.
+
+**Why now.** The calibration rig from P1.1 is the differentiator: vendor
+calibration claims are exactly the kind of thing this project exists to grade,
+and Jev's typed answers slot into the provenance and Brier machinery that
+already exists. Its 70-500 ms latency also unlocks gates that are uneconomical
+with a generative model in the loop.
 
 ## P2 - Connect safely and operate reliably
 
