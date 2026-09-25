@@ -20,6 +20,12 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 | `POST` | `/api/portfolio/add` | Add a simulated position |
 | `POST` | `/api/portfolio/import` | Record tracked holdings (manual entry / CSV import, up to 200 per call) |
 | `POST` | `/api/portfolio/close` | Close a position at the live (or given) price and realize P/L |
+| `GET` | `/api/watchlist` | List watched tickers with baseline vs current calls and change status |
+| `POST` | `/api/watchlist` | Watch a ticker, optionally snapshotting the baseline call from a saved run |
+| `PATCH` | `/api/watchlist/{item_id}` | Update a watched ticker's note, outlook, or depth |
+| `DELETE` | `/api/watchlist/{item_id}` | Remove one watched ticker |
+| `DELETE` | `/api/watchlist` | Clear the current browser's watchlist |
+| `GET` | `/api/price-history/{ticker}` | Six months of daily closes (`{dates, closes}`) for the price-context chart |
 | `GET` | `/api/health` | Check configuration and provider status |
 
 ## Example: start an analysis
@@ -65,6 +71,8 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 **Memory**
 
 - `past_decisions`: graded prior calls on this ticker with realized return, SPY alpha, and a one-line verdict each.
+- `previous`: a compact snapshot of the earlier completed call on this ticker (run id, decision, evidence strength, analyst signals, forecast, data age, risk flags), or absent on a first analysis.
+- `what_changed`: one deterministic line per compared dimension versus `previous` (decision, evidence strength, analyst signals, 5-day forecast, data freshness, risk flags). Structured field diffs only, never an LLM; empty without `previous`.
 
 ## SSE events
 
@@ -87,3 +95,7 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 ## Chat
 
 `POST /api/runs/{run_id}/chat` takes `{ticker, messages}` (up to 20 turns, 2,000 chars each) and returns `{ticker, answer, mock_mode}`. The manager persona answers grounded in that run's research; failed tickers return 409, missing runs 404, and oversized history 422.
+
+## Watchlist
+
+`GET /api/watchlist` returns one item per watched ticker with `last_call` (the baseline being tracked), `current_call` (the newest completed reanalysis, if any), and `change_status`: `not_reanalyzed` (no newer completed run), `no_change` (same decision and evidence bucket), or `changed`. `price_move_pct` compares the baseline price to a live quote and stays `null` when no quote is available, never a fake zero. `POST /api/watchlist` with a `run_id` snapshots the baseline from that run's result; re-adding a ticker keeps the existing baseline.

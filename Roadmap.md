@@ -4,7 +4,7 @@ The roadmap moved here from `docs/ROADMAP.md` in the main repository; backtest r
 
 
 Practical next steps for turning the current research demo into a trustworthy
-decision workspace. Last updated: 2026-09-23.
+decision workspace. Last updated: 2026-09-25.
 
 This roadmap is ordered by user value and risk reduction, not novelty. The app
 already has enough agents. The next releases should make existing analysis easier
@@ -111,6 +111,22 @@ Already shipped:
   beside the token count, the summary panel totals the run, the Runs page
   shows each run's estimate, and a model with no known price renders `cost
   unknown` / a floor instead of a confident wrong number
+- watchlist with decision-change tracking (ROADMAP P1.4): a SQLite-backed
+  watchlist stores a baseline call per ticker (usually snapshotted from a
+  saved run), and listing compares it to the newest completed reanalysis as
+  `changed` / `no_change` / `not_reanalyzed` with decision and evidence-bucket
+  movement, price move since the baseline against a live quote (never a fake
+  zero), data age, and unresolved risk flags; `Analyze selected` / `Analyze
+  all` stay under `MAX_TICKERS`, manual refresh only
+- decision comparison and price context (ROADMAP P1.5): a shareable
+  `/compare` view (selection held in the URL) lines up to three decisions on
+  the same rows - final and manager call, evidence strength, analyst split,
+  price, forecast, data age, risk flags, suggested size - with keyboard
+  add/remove/reorder and columns stacked as labeled cards at 320 px; every
+  expanded result gets a native-SVG six-month price-context chart whose
+  analysis mark, current price, and estimate-labeled forecast are all also
+  stated as text, and repeat analyses lead with a deterministic `What
+  changed` summary (`app/changes.py`, structured fields only, never an LLM)
 
 ## Priority map
 
@@ -122,8 +138,8 @@ Already shipped:
 | P1.1 | Historical confidence calibration | Logic + evaluation | M | Done (2026-09-09) |
 | P1.2 | Honest experiment and backtest workflow | Evaluation | M | Done (2026-09-09) |
 | P1.3 | Portfolio-level concentration risk | Risk logic + UI | M | Done (2026-09-23) |
-| P1.4 | Watchlist and decision-change workflow | Product UX | M | After P0 |
-| P1.5 | Compare decisions with visual price context | Product UX | M | After P1.4 |
+| P1.4 | Watchlist and decision-change workflow | Product UX | M | Done (2026-09-25) |
+| P1.5 | Compare decisions with visual price context | Product UX | M | Done (2026-09-25) |
 | P1.6 | Find, filter, print, and export research | Workspace UX | S-M | After P0 |
 | P1.7 | Deterministic market-regime context on every decision | Data + UI | S | Anytime after P0 |
 | P2.1 | Direct paper-trading result loop | Integration | L | After P1.1-P1.3 |
@@ -395,6 +411,12 @@ an asset class ([Investor.gov diversification guide](https://www.investor.gov/ad
 
 ### P1.4 Watchlist and change detection
 
+**Status: complete (2026-09-25).** Shipped as the `watchlist` table in
+`app/watchlist.py` (baseline `WatchlistCall` snapshotted from a saved run,
+compared against the newest completed reanalysis), the `/watchlist` page with
+`Analyze selected` / `Analyze all`, "Save to watchlist" on finished result
+cards, and `scripts/check_watchlist.py`. Kept below for the record.
+
 **Build.**
 
 - Let users save a result or discovery candidate to a SQLite-backed watchlist with
@@ -409,6 +431,16 @@ an asset class ([Investor.gov diversification guide](https://www.investor.gov/ad
 and distinguishes `no change` from `not reanalyzed`.
 
 ### P1.5 Decision comparison and price context
+
+**Status: complete (2026-09-25).** Shipped as `/compare` with URL-held
+selection and keyboard add/remove/reorder (`static/js/compare.js`, subgrid
+columns that stack as labeled cards at 320 px), the native-SVG price-context
+chart with its text summary (`static/js/price-chart.js`,
+`GET /api/price-history/{ticker}`), the deterministic `what_changed` diff
+attached at analysis finalize (`app/changes.py`, `PreviousCall` on
+`StockAnalysis`), Compare actions on result cards and run-history items, and
+`scripts/check_compare.py`; verified at 1440 px and 320 px by
+`scripts/check_browser_smoke.py`. Kept below for the record.
 
 **Problem.** Results are easy to inspect one at a time, but users cannot compare
 several calls on the same dimensions or see where a decision sits within recent
