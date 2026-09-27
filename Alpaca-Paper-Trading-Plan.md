@@ -10,6 +10,44 @@ suggestions.
 Status: **planned, not started.** Scope decision and rationale live in
 [[Roadmap]] under P2.1; this page is the step-by-step spec.
 
+## Setting up the free Alpaca paper account
+
+Yes, it is free. Alpaca's docs state paper trading is "free and available
+to all Alpaca users"; the brokerage account itself is free to open with no
+funding required, and the paper environment includes free IEX real-time
+market data. Nothing is charged and paper trading never touches real
+money. (The docs' own caveat, which our UI repeats: it is a simulation,
+not live-trading proof.)
+
+One-time setup, about five minutes:
+
+1. Create a free account at https://app.alpaca.markets/signup (email
+   sign-up; no deposit needed, we only use the paper environment).
+2. In the dashboard, open the Paper Trading section and create a paper
+   account if one does not exist. You pick the starting balance at
+   creation (the standard default is $100,000); it cannot be changed
+   afterwards, but paper accounts can be deleted and recreated at any
+   time.
+3. Generate API keys for the PAPER account from the paper section of the
+   dashboard. Paper keys differ from any live-account keys; copy the
+   secret immediately, it is shown only once.
+4. Put them in the repo's `.env` (see [[Configuration]]):
+
+   ```
+   ALPACA_API_KEY_ID=...
+   ALPACA_API_SECRET_KEY=...
+   ALPACA_TRADING_ENABLED=1   # kill switch; leave 0 for read-only
+   ```
+
+5. Restart the app and open /trading: the connection card should show
+   account status, equity, and buying power. "Test connection" re-checks
+   on demand; a failure says whether the keys were rejected (401) or the
+   kill switch is off.
+
+The keys stay server-side in `.env` on the machine running the app. They
+are never sent to the browser, never returned by an endpoint, and never
+logged (guard rails in section 4).
+
 ## 0. Ground rules that bind this feature
 
 These come from the roadmap product rules and repo conventions. Every design
@@ -111,7 +149,9 @@ Pages: a new `/trading` page (`static/trading.html`, `static/js/trading.js`,
 `static/css/trading.css`, plain script like `history.js`) with a "Trading"
 nav link added to every page. The order action itself lives on the analysis
 result card, next to the existing portfolio/watch actions, because that is
-where the decision it trades is.
+where the decision it trades is. Once a paper account is connected it
+becomes the primary portfolio (section 6): the Portfolio page shows the
+Alpaca account and the local demo ledger drops to a labeled backup.
 
 ## 3. Data model
 
@@ -133,6 +173,8 @@ CREATE TABLE IF NOT EXISTS broker_orders (
     filled_qty REAL,
     filled_avg_price REAL,
     error TEXT,
+    origin TEXT NOT NULL DEFAULT 'decision' CHECK (origin IN ('decision', 'replay')),
+    local_position_id INTEGER,      -- set on origin='replay' rows
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -141,6 +183,9 @@ CREATE TABLE IF NOT EXISTS broker_orders (
 The Alpaca account, positions, and equity curve are the source of truth and
 are fetched fresh on every API read; the local table exists only for orders
 this app placed and the decision linkage, which Alpaca does not store.
+The local positions table gains a `replay_client_order_id TEXT` column
+(same ALTER pattern `app/portfolio.py` already uses) so a replayed
+position is marked and cannot be replayed twice.
 
 ## 4. Submission contract (the safety core)
 
@@ -194,6 +239,7 @@ the repo's HTTPException conventions.
 | `POST /api/broker/orders` | body `{run_id, ticker, side, notional, confirm}`; `confirm` must be `true` else `400`. Calls `submit_order` |
 | `GET /api/broker/orders?limit=50` | local rows, newest first; non-terminal rows are reconciled by client_order_id first |
 | `DELETE /api/broker/orders/{client_order_id}` | cancel via Alpaca by `alpaca_order_id`; 422 passthrough when no longer cancelable |
+| `POST /api/broker/replay` | body `{position_id}`; replays one open local position as an origin=replay order; idempotent per position |
 | `GET /api/broker/equity?period=1M` | passthrough of portfolio/history for the performance card |
 
 Reconciliation on read: for each local non-terminal row, fetch by
@@ -209,7 +255,9 @@ order type and TIF stated as fixed text, buying power, reference-price
 timestamp, and "exposure after" from `GET /api/broker/status`. The place
 button stays disabled until an "I reviewed this order" checkbox is checked.
 After placement: an inline status line with a link to `/trading`. HOLD cards
-get no button.
+get no button. While a paper account is connected, the BUY card's primary
+action is the paper order; "Add to Demo Portfolio" moves to a secondary
+position with its demo label, so the two ledgers are never confused.
 
 `/trading` page sections, top to bottom: paper-mode banner ("Paper trading
 via Alpaca. Simulated fills; not live-trading proof." + limitations link);
@@ -226,6 +274,34 @@ return since fill and alpha vs SPY using `get_closes_between`).
 Unconfigured state is a first-class citizen: the page renders with an
 explanation of which env vars to set and a "Test connection" button that hits
 `GET /api/broker/account`.
+
+Portfolio page takeover (once connected): a banner ("This portfolio now
+lives in your Alpaca paper account" + link to /trading) and the summary
+cards switch to paper numbers: cash, equity, positions value, and last
+P&L from `/v2/account`, positions from `/v2/positions` with the shared
+pnl-green/pnl-red classes. The local demo ledger collapses into a clearly
+labeled "Local backup (demo, not traded)" section; its add/import and CSV
+controls keep working exactly as before, so offline use loses nothing.
+With no paper account configured the page renders exactly today's view.
+
+Replaying the local portfolio into the paper account: from the backup
+section, each open local position gets a "Replay in paper account"
+action, plus one "Replay all" button. For each position the replay places
+a market/day notional BUY equal to the position's current live value,
+with `origin='replay'` and a `bta-replay-{position_id}` client_order_id
+persisted before the HTTP call, so a repeated click or a timeout retry
+cannot double-order (the same mechanism as decision orders). A replayed
+position is stamped with its client_order_id and its button goes away.
+Skipped positions (over the per-order cap, daily cap reached, rejected by
+Alpaca) are reported in a summary with the reason, never silently
+dropped.
+
+Disclosed before confirming: replay fills at the live simulated price, so
+the paper cost basis will differ from the local entry price, and demo
+cash is not transferable: only open long positions replay, and the paper
+account keeps its own starting balance. This replay is the migration path
+behind the roadmap's direction that the paper account becomes the primary
+feedback loop; the local history is never erased.
 
 ## 7. Milestones (implement in this order)
 
@@ -258,23 +334,37 @@ M3 - Trading page and lifecycle
   decision links resolve; banner text present.
 - Commit: "Add trading page with order lifecycle (P2.1 M3)"
 
-M4 - Performance loop
+M4 - Portfolio switch and local replay
+- Files: `static/portfolio.html`, `static/js/portfolio.js`,
+  `static/css/portfolio.css` (paper-primary view, Local backup section,
+  replay actions), `app/broker.py` (`replay_position`, origin column,
+  position stamping), `app/portfolio.py` (replay marker ALTER),
+  `app/main.py` (POST /api/broker/replay), `static/js/render.js`
+  (primary BUY action flips to Paper order while connected).
+- Check additions: replay persists the client_order_id and stamps the
+  position; a repeated replay issues no second POST; oversized positions
+  are skipped and reported; the portfolio page renders paper data when
+  connected and the legacy view when not.
+- Commit: "Make the paper account the primary portfolio with replay (P2.1 M4)"
+
+M5 - Performance loop
 - Files: `app/broker.py` (`equity()`, per-order return helpers),
   `app/main.py` (equity endpoint), `static/js/trading.js` (curve, alpha
   columns), reuse `get_closes_between` for SPY comparison.
 - Check additions: equity mapping; filled-order return math; alpha vs SPY
   on fake closes.
-- Commit: "Add paper trading performance loop (P2.1 M4)"
+- Commit: "Add paper trading performance loop (P2.1 M5)"
 
-M5 - Hardening and docs
-- Files: redaction audit across `app/broker.py`, banner/kill-switch polish,
+M6 - Hardening and docs
+- Files: redaction audit across `app/broker.py`, portfolio-switch and
+  replay documentation, banner/kill-switch polish,
   wiki updates: [[API]] (new endpoints), [[Configuration]] (env vars),
   [[Architecture]] (broker module), [[Roadmap]] (mark P2.1 complete with a
   shipped-as paragraph, same pattern as P1.6).
 - Optional live verification (manual, not in checks): temp `DB_PATH`, paper
   keys from the environment, one SPY market order at the minimum notional,
   confirm the fill appears, then close the position. Throwaway script.
-- Commit: "Harden and document Alpaca paper trading (P2.1 M5)"
+- Commit: "Harden and document Alpaca paper trading (P2.1 M6)"
 
 ## 8. Testing rules
 
@@ -302,6 +392,14 @@ M5 - Hardening and docs
 - After a restart, orders/positions/performance reconcile from Alpaca and
   every filled order still links to its originating run.
 - Paper-fill limitations are disclosed on the trading page.
+- With a connected account the Portfolio page shows paper cash, equity,
+  and positions as the primary view and the local ledger is visibly
+  labeled as a demo backup; with no account the page is unchanged.
+- Replaying a position twice cannot place two orders (proved by the
+  fake-transport check), and replayed orders carry origin=replay so they
+  stay distinguishable from decision orders.
+- Replay respects the per-order and daily caps: oversized positions are
+  reported as skipped with the reason.
 - All controls work at 320 px and with a keyboard; FAST_CHECKS and browser
   smoke pass with broker fakes and with no keys configured.
 
@@ -310,5 +408,6 @@ M5 - Hardening and docs
 Live trading of any kind; short selling; options or crypto; limit/stop order
 types beyond the documented defaults (add later only if a real need shows
 up); background order polling or websockets; portfolio auto-rebalancing;
-letting the LLM decide size or timing; migrating or deleting the local demo
-portfolio (it stays as the offline fallback and CSV migration path).
+letting the LLM decide size or timing; deleting the local demo portfolio
+(replay moves its open trades into the paper account, but the local
+history is kept as the offline fallback).
