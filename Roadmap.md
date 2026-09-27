@@ -553,6 +553,10 @@ track record is exactly the thing users would over-trust.
 
 ### P2.1 Alpaca paper trading
 
+**Plan.** A step-by-step implementation plan (milestones, API facts verified
+against the official docs, safety rails, checks) lives in
+[[Alpaca-Paper-Trading-Plan]]; follow that file when building this item.
+
 **Scope.** Paper accounts only. Real-money endpoints, automated submission, options,
 short selling, and background strategy execution are explicitly out of scope.
 
