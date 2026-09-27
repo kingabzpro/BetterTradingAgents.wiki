@@ -4,7 +4,7 @@ The roadmap moved here from `docs/ROADMAP.md` in the main repository; backtest r
 
 
 Practical next steps for turning the current research demo into a trustworthy
-decision workspace. Last updated: 2026-09-25.
+decision workspace. Last updated: 2026-09-27.
 
 This roadmap is ordered by user value and risk reduction, not novelty. The app
 already has enough agents. The next releases should make existing analysis easier
@@ -127,6 +127,19 @@ Already shipped:
   analysis mark, current price, and estimate-labeled forecast are all also
   stated as text, and repeat analyses lead with a deterministic `What
   changed` summary (`app/changes.py`, structured fields only, never an LLM)
+- search, filters, and portable reports (ROADMAP P1.6): instant client-side
+  search plus status, outlook, depth, decision, and date-range filters with
+  newest/oldest sort on the Runs page, ticker search and sort by value,
+  return, ticker, and age (direction toggle) on the Portfolio page; active
+  filters render as removable chips with a Clear filters action, a distinct
+  no-match state separate from the empty-account state, filter state is
+  preserved in the URL, and the mobile toolbar collapses into a labeled
+  disclosure that keeps the filter count visible; a `Print brief` action
+  prints one decision (call, manager-to-risk change, evidence, conditions,
+  sources, timestamps, disclaimer) on a light grayscale-safe sheet via print
+  CSS with no navigation or controls, and exports cover one run as JSON from
+  the existing run-detail response plus the visible portfolio rows as CSV,
+  both through browser APIs with no new endpoints or libraries
 
 ## Priority map
 
@@ -140,7 +153,7 @@ Already shipped:
 | P1.3 | Portfolio-level concentration risk | Risk logic + UI | M | Done (2026-09-23) |
 | P1.4 | Watchlist and decision-change workflow | Product UX | M | Done (2026-09-25) |
 | P1.5 | Compare decisions with visual price context | Product UX | M | Done (2026-09-25) |
-| P1.6 | Find, filter, print, and export research | Workspace UX | S-M | After P0 |
+| P1.6 | Find, filter, print, and export research | Workspace UX | S-M | Done (2026-09-27) |
 | P1.7 | Deterministic market-regime context on every decision | Data + UI | S | Anytime after P0 |
 | P2.1 | Direct paper-trading result loop | Integration | L | After P1.1-P1.3 |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
@@ -471,6 +484,16 @@ items. Repeat-run changes are deterministic, and every chart fact is available a
 text.
 
 ### P1.6 Search, filters, and portable reports
+
+**Status: complete (2026-09-27).** Shipped as the Runs-page filter drawer
+(instant search, status/outlook/depth/decision/date filters, sort, removable
+chips, Clear filters, no-match state, URL-preserved state, mobile disclosure),
+the Portfolio toolbar (ticker search, value/return/ticker/age sort with a
+direction toggle, URL state), the `Print brief` action with a grayscale-safe
+`@media print` sheet scoped by `body.printing-brief`, JSON and CSV downloads
+via browser APIs, `scripts/check_search_export.py` in FAST_CHECKS, and
+browser-smoke coverage for no-fetch filtering, keyboard chips, download
+contents, print scoping, and 320 px reflow. Kept below for the record.
 
 **Problem.** As run history and portfolio activity grow, scanning cards and wide
 tables becomes slow. Users also lack a clean way to keep an offline copy of the
