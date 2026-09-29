@@ -78,6 +78,23 @@ All optional; each has a built-in fallback.
 | `DEFAULT_POSITION_SIZE` | `10000` | Suggested position value |
 | `DB_PATH` | `portfolio.db` | SQLite app database path for portfolio positions and run history |
 
+## Alpaca paper trading
+
+Optional. The feature is dormant until both key variables exist. Keys come
+from the paper section of the Alpaca dashboard, stay server-side, and are
+never returned by an endpoint or logged. The adapter is paper-only by
+construction: the SDK client is built with `paper=True` hardcoded and no
+base-url override exists.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ALPACA_API_KEY_ID` | empty | Paper account key id (`ALPACA_API_KEY` accepted as an alias) |
+| `ALPACA_API_SECRET_KEY` | empty | Paper account secret (`ALPACA_SECRET_KEY` accepted as an alias) |
+| `ALPACA_TRADING_ENABLED` | `0` | Kill switch: 0 = read-only, order submissions refused |
+| `ALPACA_MAX_ORDER_USD` | `10000` | Per-order notional cap |
+| `ALPACA_MAX_ORDERS_PER_DAY` | `20` | Non-rejected submissions per UTC day |
+| `ALPACA_MAX_DECISION_AGE_HOURS` | `72` | Research older than this cannot be traded |
+
 ## Risk gate
 
 Fractions of total equity applied to every BUY. The last row is a

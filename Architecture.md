@@ -56,11 +56,14 @@ app/
   memory.py      decision log + realized-return/SPY-alpha reflection
   calibration.py confidence buckets, reliability table, Brier loss
   portfolio.py   SQLite positions, closes, realized P&L
+  broker.py      Alpaca paper adapter: account/position reads, guarded
+                 submissions, order lifecycle, replay, performance
 static/          vanilla HTML + ES-module JS + per-page CSS, no build step
   js/            one module per concern: app entry, run lifecycle, SSE events,
                  rendering, chat, portfolio page; shared via native ES imports
   css/           base.css (tokens, chrome, shared components) plus one sheet
-                 per page: analysis, history, portfolio
+                 per page: analysis, history, portfolio, watchlist,
+                 compare, trading
 scripts/         offline checks + the setup wizard (uv run test / uv run setup)
 backtests/       generated backtest reports, manifests, and the snapshot cache
 static/          app assets; README screenshots live in static/screenshots

@@ -127,6 +127,20 @@ Already shipped:
   analysis mark, current price, and estimate-labeled forecast are all also
   stated as text, and repeat analyses lead with a deterministic `What
   changed` summary (`app/changes.py`, structured fields only, never an LLM)
+- Alpaca paper trading (ROADMAP P2.1): a paper-only Alpaca adapter
+  (`app/broker.py`, official `alpaca-py` SDK with `paper=True` hardcoded, so no
+  configuration can reach the live broker) turns finished BUY/SELL decisions
+  into paper orders through an inline review step with an explicit
+  "I reviewed this order" confirmation; a `/trading` page shows account
+  summary, an equity curve, positions, the local order lifecycle with
+  reconcile-on-read and cancel, and per-order return since fill with alpha vs
+  SPY; the Portfolio page switches to paper numbers and the demo ledger
+  collapses into a labeled local backup with one-click replay (deterministic
+  `bta-replay-{position_id}` client ids persisted before the POST, so a
+  repeated click or timeout can never double-order); server-side caps cover
+  per-order notional, daily order count, and decision freshness, a kill switch
+  (`ALPACA_TRADING_ENABLED`) gates submissions, and credentials never leave
+  the server or appear in any response, log, or error
 - search, filters, and portable reports (ROADMAP P1.6): instant client-side
   search plus status, outlook, depth, decision, and date-range filters with
   newest/oldest sort on the Runs page, ticker search and sort by value,
@@ -155,7 +169,7 @@ Already shipped:
 | P1.5 | Compare decisions with visual price context | Product UX | M | Done (2026-09-25) |
 | P1.6 | Find, filter, print, and export research | Workspace UX | S-M | Done (2026-09-27) |
 | P1.7 | Deterministic market-regime context on every decision | Data + UI | S | Anytime after P0 |
-| P2.1 | Direct paper-trading result loop | Integration | L | After P1.1-P1.3 |
+| P2.1 | Direct paper-trading result loop | Integration | L | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
 
 ## P0 - Make today's analysis useful
@@ -552,6 +566,25 @@ track record is exactly the thing users would over-trust.
 ## P2 - Connect safely and operate reliably
 
 ### P2.1 Alpaca paper trading
+
+**Status: complete (2026-09-29).** Shipped as `app/broker.py` on the official
+`alpaca-py` SDK with the paper host hardcoded (no base-url configuration
+exists), config additions (`ALPACA_API_KEY_ID` / `ALPACA_API_SECRET_KEY` with
+common aliases accepted, `ALPACA_TRADING_ENABLED` kill switch, per-order,
+daily, and decision-freshness caps), read endpoints for status/account/
+positions, the submission contract (server-side guards before any HTTP call,
+`pending_submit` row persisted before the POST, timeout recovery only by
+`client_order_id` lookup, guard, duplicate, and cap rejections mapped to
+honest HTTP errors), a `/trading` page with connection card, account summary,
+SVG equity curve with a text table, positions, the order table with
+reconcile-on-read and cancel, and per-order return/alpha-vs-SPY, a paper
+review step on BUY result cards (and SELL when the paper position exists),
+the portfolio takeover with the labeled "Local backup (demo, not traded)"
+section and replay actions, `scripts/check_paper_trading.py` in FAST_CHECKS,
+and browser-smoke coverage for the dormant and connected paths at 320 px.
+Deviations from the plan below: the `alpaca-py` SDK replaced raw `httpx` (user
+decision), and `connection_test()` collapsed into `GET /api/broker/account`.
+Kept below for the record.
 
 **Plan.** A step-by-step implementation plan (milestones, API facts verified
 against the official docs, safety rails, checks) lives in
