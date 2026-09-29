@@ -33,6 +33,10 @@ flowchart LR
     PM --> RISK["🛡️ Risk gate<br/>vol-scaled size · exposure caps · forecast check"]
     RISK --> RESULT["✅ BUY · HOLD · SELL<br/>confidence + size + reasoning trail"]
     RESULT --> CHAT["💬 Chat with the manager<br/>grounded in this run, you decide"]
+    RESULT --> ORDER["🧾 Paper order<br/>review step, explicit confirm"]
+    ORDER --> BROKER["🛡️ Alpaca paper adapter<br/>server-side guards · client_order_id idempotency"]
+    BROKER --> PAPER["🟢 Alpaca paper account<br/>simulated fills, never live"]
+    PAPER --> PORT["📊 Portfolio page<br/>equity curve · order lifecycle<br/>return + alpha vs SPY"]
 ```
 
 The research, data-fetch, and debate stages run concurrently with `asyncio.gather`; every agent is a single-agent CrewAI crew, so one agent failing never kills a run (its slot becomes None and downstream agents are told the input is missing). Multiple tickers run side by side, with one portfolio snapshot shared across the run. LLM failures get one classified retry each: 429/5xx waits and retries (1s, then 4s), a rejected `response_format` disables JSON mode for the role, a rejected stream disables streaming, and malformed output is retried once with the validation error fed back.
@@ -101,6 +105,26 @@ An opt-in live reasoning stream exists (`STREAM_REASONING=1`): each agent's toke
 ## Risk gate
 
 Deterministic code owns money and limits; LLMs summarize evidence. Every BUY is sized by volatility, then capped by `MAX_POSITION_PCT` (one ticker), `MAX_INVESTED_PCT` (total exposure), and `MIN_CASH_PCT` (cash buffer). A 5-day forecast beyond the stock's own ±1σ noise band downgrades the trade, and one past half the band halves its size. Downgrades are flagged in `risk_flags` and rendered as `Manager: BUY -> Final: HOLD`, never silent.
+
+## Alpaca paper trading
+
+`app/broker.py` is the only module that talks to Alpaca. The SDK client is
+constructed with `paper=True` hardcoded and there is no base-url override, so
+no configuration can reach the live broker. The Alpaca account, positions,
+orders, and equity curve are the source of truth and are fetched fresh on
+every read; a local `broker_orders` table records only the orders this app
+placed plus their decision linkage, which Alpaca does not store.
+
+Submissions are deterministic code, never the LLM: server-side guards run in
+order before any HTTP call (kill switch, ticker, decision match and freshness,
+account state, SELL position check with an anti-short haircut, duplicate
+guard, per-order and daily caps). The order row is persisted with its
+`client_order_id` before the POST, so a timeout leaves state `unknown` whose
+only recovery is a lookup by client id, never a blind second submission.
+Replay migrates open local positions into paper orders with deterministic
+`bta-replay-{position_id}` ids persisted before the POST. The Portfolio page
+carries the whole paper view above the labeled local backup; `/trading`
+redirects there.
 
 ## Discovery: I Am Feeling Lucky
 

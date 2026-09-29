@@ -131,20 +131,16 @@ Already shipped:
   (`app/broker.py`, official `alpaca-py` SDK with `paper=True` hardcoded, so no
   configuration can reach the live broker) turns finished BUY/SELL decisions
   into paper orders through an inline review step with an explicit
-  "I reviewed this order" confirmation; a `/trading` page shows account
-  summary, an equity curve, positions, the local order lifecycle with
-  reconcile-on-read and cancel, and per-order return since fill with alpha vs
-  SPY; the Portfolio page switches to paper numbers and the demo ledger
-  collapses into a labeled local backup with one-click replay (deterministic
-  `bta-replay-{position_id}` client ids persisted before the POST, so a
-  repeated click or timeout can never double-order); server-side caps cover
-  per-order notional, daily order count, and decision freshness, a kill switch
-  (`ALPACA_TRADING_ENABLED`) gates submissions, and credentials never leave
-  the server or appear in any response, log, or error. Merged follow-up
-  (2026-09-30, user decision): the standalone `/trading` page folded into the
-  Portfolio page as its primary paper view (equity curve, order lifecycle,
-  performance sit above the labeled local backup), so there is one money page
-  instead of two overlapping ones; `/trading` redirects there
+  "I reviewed this order" confirmation; the Portfolio page hosts the whole
+  paper view: account summary, an equity curve, positions, the local order
+  lifecycle with reconcile-on-read and cancel, per-order return since fill
+  with alpha vs SPY, and the demo ledger collapsed into a labeled local
+  backup with one-click replay (deterministic `bta-replay-{position_id}`
+  client ids persisted before the POST, so a repeated click or timeout can
+  never double-order); server-side caps cover per-order notional, daily order
+  count, and decision freshness, a kill switch (`ALPACA_TRADING_ENABLED`)
+  gates submissions, and credentials never leave the server or appear in any
+  response, log, or error (`/trading` redirects to the Portfolio page)
 - search, filters, and portable reports (ROADMAP P1.6): instant client-side
   search plus status, outlook, depth, decision, and date-range filters with
   newest/oldest sort on the Runs page, ticker search and sort by value,
@@ -571,83 +567,35 @@ track record is exactly the thing users would over-trust.
 
 ### P2.1 Alpaca paper trading
 
-**Status: complete (2026-09-29).** Shipped as `app/broker.py` on the official
-`alpaca-py` SDK with the paper host hardcoded (no base-url configuration
-exists), config additions (`ALPACA_API_KEY_ID` / `ALPACA_API_SECRET_KEY` with
-common aliases accepted, `ALPACA_TRADING_ENABLED` kill switch, per-order,
-daily, and decision-freshness caps), read endpoints for status/account/
-positions, the submission contract (server-side guards before any HTTP call,
-`pending_submit` row persisted before the POST, timeout recovery only by
-`client_order_id` lookup, guard, duplicate, and cap rejections mapped to
-honest HTTP errors), a `/trading` page with connection card, account summary,
-SVG equity curve with a text table, positions, the order table with
-reconcile-on-read and cancel, and per-order return/alpha-vs-SPY, a paper
-review step on BUY result cards (and SELL when the paper position exists),
-the portfolio takeover with the labeled "Local backup (demo, not traded)"
-section and replay actions, `scripts/check_paper_trading.py` in FAST_CHECKS,
-and browser-smoke coverage for the dormant and connected paths at 320 px.
-Deviations from the plan below: the `alpaca-py` SDK replaced raw `httpx` (user
-decision), and `connection_test()` collapsed into `GET /api/broker/account`.
-Kept below for the record.
-
-**Plan.** A step-by-step implementation plan (milestones, API facts verified
-against the official docs, safety rails, checks) lives in
-[[Alpaca-Paper-Trading-Plan]]; follow that file when building this item.
-
-**Scope.** Paper accounts only. Real-money endpoints, automated submission, options,
-short selling, and background strategy execution are explicitly out of scope.
-
-**Evaluation rationale.** The TradingAgents paper benchmarks over roughly
-three months on three tickers because each prediction costs 11 LLM calls and
-20+ tool calls, and its own Sharpe ratios (5.6-8.2) come with an author note
-that the window had few pullbacks; the upstream repo has since shipped
-look-ahead and point-in-time fixes across macro, sentiment, and memory. In
-other words, short historical replays cannot carry the weight, and the
-field's evaluation frontier has moved to real-time paper trading (Agent
-Market Arena, arXiv 2510.11695, runs exactly this kind of lifelong live
-benchmark). A connected paper account is therefore not just a product
-feature: it is the only feedback loop that can grow a decision sample large
-enough for the calibration and holdout machinery to mean something.
-
-**Direction.** Move away from the manually maintained demo portfolio as the primary
-feedback loop. Once a paper account is connected, its cash, positions, orders, and
-fills become the source of truth so users can place simulated trades from completed
-research and see how those decisions actually perform over time. Keep the local
-portfolio only as an offline fallback and migration path.
-
-**Build.**
-
-- Use the installed `httpx` dependency for a small `alpaca-paper` adapter; do not
-  add an SDK until the REST surface becomes painful.
-- Import and reconcile paper-account cash, positions, orders, and fills instead of
-  requiring users to maintain the same portfolio manually in the app.
-- Keep Analyze and Place paper order as separate actions. The order action opens a
-  review step showing symbol, side, quantity/notional, order type, time in force,
-  reference-price timestamp, buying power, and portfolio exposure before/after.
-- Require an explicit confirmation. Recommendations never auto-submit.
-- Generate and persist a unique `client_order_id` before submission. Retries reuse
-  it, so a network timeout cannot create a duplicate order.
-- Store the full lifecycle: accepted, partial fill, filled, cancelled, expired,
-  rejected, and replaced. Reconcile by REST polling on submission and page load;
-  add a streaming client only if real usage needs lower latency.
-- Link each paper order and fill back to the recommendation that produced it, then
-  show realized/unrealized return, equity curve, and performance versus SPY so the
-  system's results are visible without manual portfolio updates.
-- Add cancel for open orders, a connection test, a paper-mode banner, and a local
-  kill switch that disables all submissions.
-- Keep Alpaca credentials server-side and redact them from logs and errors.
-
-**Acceptance.** A duplicate HTTP retry cannot place a second order. Partial fills
-update quantity and average price correctly. A rejected order never becomes a
-portfolio position. Paper-account positions and performance reconcile after a
-restart, and every filled trade remains traceable to its originating recommendation.
-Tests use a fake HTTP transport and make no broker calls.
+**Status: complete (2026-09-29), live-verified the same day, merged follow-up
+(2026-09-30).** Shipped as `app/broker.py` on the official `alpaca-py` SDK with
+the paper host hardcoded (no base-url configuration exists), config additions
+(`ALPACA_API_KEY_ID` / `ALPACA_API_SECRET_KEY` with common aliases accepted,
+`ALPACA_TRADING_ENABLED` kill switch, per-order, daily, and decision-freshness
+caps), read endpoints for status/account/positions, the submission contract
+(server-side guards before any HTTP call, `pending_submit` row persisted
+before the POST, timeout recovery only by `client_order_id` lookup, guard,
+duplicate, and cap rejections mapped to honest HTTP errors), the paper view on
+the Portfolio page (account summary, SVG equity curve with a text table, open
+positions, the order lifecycle with reconcile-on-read and cancel, and
+per-order return/alpha-vs-SPY above the labeled "Local backup (demo, not
+traded)" ledger), a paper review step on BUY result cards (and SELL when the
+paper position exists), replay actions, `scripts/check_paper_trading.py` in
+FAST_CHECKS, and browser-smoke coverage for the dormant and connected paths at
+320 px. The real-workflow verification against the live paper API caught and
+fixed three sell-path bugs (Alpaca's 2-decimal notional limit, an anti-short
+haircut on exact-value sells, and closable sub-$1 dust positions) plus
+zero-padded equity history on brand-new accounts. Two user decisions shaped
+the build: the `alpaca-py` SDK replaced the originally planned raw `httpx`
+adapter, and the standalone `/trading` page was merged into the Portfolio page
+so there is one money page instead of two overlapping ones.
 
 Alpaca documents partial fills and several simulation limits, including simplified
 market impact and liquidity behavior, so the UI must not present paper results as
 live-trading proof ([paper trading limitations](https://docs.alpaca.markets/us/docs/paper-trading)).
 Alpaca also supports client-assigned order IDs and multiple terminal/non-terminal
 order states ([working with orders](https://docs.alpaca.markets/us/docs/working-with-orders)).
+
 
 ### P2.2 Deployment and operational hardening
 
