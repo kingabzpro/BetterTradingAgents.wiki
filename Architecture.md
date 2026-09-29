@@ -62,8 +62,8 @@ static/          vanilla HTML + ES-module JS + per-page CSS, no build step
   js/            one module per concern: app entry, run lifecycle, SSE events,
                  rendering, chat, portfolio page; shared via native ES imports
   css/           base.css (tokens, chrome, shared components) plus one sheet
-                 per page: analysis, history, portfolio, watchlist,
-                 compare, trading
+                 per page: analysis, history, portfolio, watchlist, compare
+                 (the paper trading view lives in portfolio.css/js)
 scripts/         offline checks + the setup wizard (uv run test / uv run setup)
 backtests/       generated backtest reports, manifests, and the snapshot cache
 static/          app assets; README screenshots live in static/screenshots

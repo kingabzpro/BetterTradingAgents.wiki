@@ -140,7 +140,11 @@ Already shipped:
   repeated click or timeout can never double-order); server-side caps cover
   per-order notional, daily order count, and decision freshness, a kill switch
   (`ALPACA_TRADING_ENABLED`) gates submissions, and credentials never leave
-  the server or appear in any response, log, or error
+  the server or appear in any response, log, or error. Merged follow-up
+  (2026-09-30, user decision): the standalone `/trading` page folded into the
+  Portfolio page as its primary paper view (equity curve, order lifecycle,
+  performance sit above the labeled local backup), so there is one money page
+  instead of two overlapping ones; `/trading` redirects there
 - search, filters, and portable reports (ROADMAP P1.6): instant client-side
   search plus status, outlook, depth, decision, and date-range filters with
   newest/oldest sort on the Runs page, ticker search and sort by value,
