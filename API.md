@@ -16,22 +16,17 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 | `GET` | `/api/runs/{run_id}/events` | Stream live progress over SSE |
 | `POST` | `/api/runs/{run_id}/cancel` | Cancel a running analysis, keeping finished ticker results (repeated requests are harmless) |
 | `POST` | `/api/runs/{run_id}/chat` | Ask the portfolio manager follow-up questions about one ticker of a run |
-| `GET` | `/api/portfolio` | List positions with live prices and profit/loss |
-| `POST` | `/api/portfolio/add` | Add a simulated position |
-| `POST` | `/api/portfolio/import` | Record tracked holdings (manual entry / CSV import, up to 200 per call) |
-| `POST` | `/api/portfolio/close` | Close a position at the live (or given) price and realize P/L |
 | `GET` | `/api/watchlist` | List watched tickers with baseline vs current calls and change status |
 | `POST` | `/api/watchlist` | Watch a ticker, optionally snapshotting the baseline call from a saved run |
 | `PATCH` | `/api/watchlist/{item_id}` | Update a watched ticker's note, outlook, or depth |
 | `DELETE` | `/api/watchlist/{item_id}` | Remove one watched ticker |
 | `DELETE` | `/api/watchlist` | Clear the current browser's watchlist |
 | `GET` | `/api/broker/status` | Alpaca paper connection state (`configured`, `enabled`, caps); never carries credentials |
-| `GET` | `/api/broker/account` | Mapped paper account snapshot (equity, cash, buying power, status); 503 with a setup hint when unconfigured |
+| `GET` | `/api/broker/account` | Mapped paper account snapshot (equity, cash, buying power, status); 503 with a setup hint when unconfigured. The paper account IS the portfolio: the manager and risk gate read their holdings from it |
 | `GET` | `/api/broker/positions` | Open paper positions with live P&L |
 | `POST` | `/api/broker/orders` | Place one paper order (`run_id`, `ticker`, `side`, `notional`, `confirm: true`); all guard rails run server-side |
 | `GET` | `/api/broker/orders` | Orders this app placed, newest first; non-terminal rows reconcile against Alpaca on read |
 | `DELETE` | `/api/broker/orders/{client_order_id}` | Cancel a non-terminal order; 422 passes through when it can no longer be canceled |
-| `POST` | `/api/broker/replay` | Replay one open local position into the paper account (idempotent per position) |
 | `GET` | `/api/broker/equity` | Paper-account equity timeseries (`{dates, equity}`) for the performance card |
 | `GET` | `/api/broker/performance` | Per filled order: return since fill and alpha vs SPY over the same window |
 | `GET` | `/api/price-history/{ticker}` | Six months of daily closes (`{dates, closes}`) for the price-context chart |

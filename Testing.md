@@ -18,7 +18,6 @@ Each check runs in its own subprocess because several set environment variables 
 |---|---|
 | `check_quick_wins.py` | Indicators, portfolio accounting + migration, risk gate |
 | `check_risk.py` | The risk gate, plus a full mock-mode analysis end-to-end (needs network for market data) |
-| `check_portfolio_import.py` | Tracked holdings: CSV-style import, cash isolation, API surface |
 | `check_sentiment.py` | The sentiment analyst: thin-volume brake, provenance, hermetic e2e |
 | `check_streaming.py` | The live reasoning stream: sink, caps, transient events, e2e |
 | `check_chat.py` | The manager chat: dossier, validation, mock + history fallback |
@@ -33,7 +32,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_watchlist.py` | Watchlist baseline vs newest call: change detection, owner isolation, API |
 | `check_compare.py` | Decision comparison: shared rows, deterministic diff, shareable URL |
 | `check_search_export.py` | Runs/portfolio filtering, print brief, JSON and CSV exports |
-| `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, replay, performance (fake client, zero broker calls) |
+| `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |
 | `check_backtest.py` | The backtest harness: replay, holdout split, paired mode, memory isolation |
 | `backtest_smoke.py` | Regenerates the 3-ticker baseline backtest report |

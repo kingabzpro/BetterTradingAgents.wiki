@@ -134,10 +134,8 @@ Already shipped:
   "I reviewed this order" confirmation; the Portfolio page hosts the whole
   paper view: account summary, an equity curve, positions, the local order
   lifecycle with reconcile-on-read and cancel, per-order return since fill
-  with alpha vs SPY, and the demo ledger collapsed into a labeled local
-  backup with one-click replay (deterministic `bta-replay-{position_id}`
-  client ids persisted before the POST, so a repeated click or timeout can
-  never double-order); server-side caps cover per-order notional, daily order
+  with alpha vs SPY, and a CSV download of the open positions; server-side
+  caps cover per-order notional, daily order
   count, and decision freshness, a kill switch (`ALPACA_TRADING_ENABLED`)
   gates submissions, and credentials never leave the server or appear in any
   response, log, or error (`/trading` redirects to the Portfolio page)
@@ -282,7 +280,7 @@ protocol on the wiki Accessibility page. Kept below for the record.
 **Build.**
 
 - Test the full keyboard path: add/remove ticker, select outlook/depth, start,
-  cancel, open evidence, retry, add a demo position, and close it.
+  cancel, open evidence, and retry.
 - Announce meaningful state changes through the existing live regions, but do not
   announce every token or progress tick.
 - Verify focus returns to the initiating control when disclosures or review panels
@@ -637,8 +635,11 @@ fixed three sell-path bugs (Alpaca's 2-decimal notional limit, an anti-short
 haircut on exact-value sells, and closable sub-$1 dust positions) plus
 zero-padded equity history on brand-new accounts. Two user decisions shaped
 the build: the `alpaca-py` SDK replaced the originally planned raw `httpx`
-adapter, and the standalone `/trading` page was merged into the Portfolio page
-so there is one money page instead of two overlapping ones.
+adapter, the standalone `/trading` page was merged into the Portfolio page
+so there is one money page instead of two overlapping ones, and the local demo
+portfolio was removed entirely (2026-09-30): the paper account is the only
+holdings record, the manager and risk gate read their context from it, and the
+replay machinery went with the ledger it migrated.
 
 Alpaca documents partial fills and several simulation limits, including simplified
 market impact and liquidity behavior, so the UI must not present paper results as

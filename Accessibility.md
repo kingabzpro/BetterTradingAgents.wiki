@@ -35,7 +35,6 @@ section with the keyboard only; do not touch the mouse.
 | h | Tab to a result summary, press Enter | Evidence expands; expanded/collapsed state is announced |
 | i | Press Escape | Detail collapses and focus returns to the result summary |
 | j | Open Chat with Portfolio Manager, press Escape | Panel closes and focus returns to the chat toggle |
-| k | On a BUY result, use Add to Demo Portfolio | The "added" note is announced once as a status message |
 
 ### 2. Runs page
 

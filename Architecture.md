@@ -59,9 +59,9 @@ app/
   run_history.py SQLite persistence for completed/interrupted runs
   memory.py      decision log + realized-return/SPY-alpha reflection
   calibration.py confidence buckets, reliability table, Brier loss
-  portfolio.py   SQLite positions, closes, realized P&L
   broker.py      Alpaca paper adapter: account/position reads, guarded
-                 submissions, order lifecycle, replay, performance
+                 submissions, order lifecycle, performance. The paper account
+                 IS the portfolio; there is no local ledger
 static/          vanilla HTML + ES-module JS + per-page CSS, no build step
   js/            one module per concern: app entry, run lifecycle, SSE events,
                  rendering, chat, portfolio page; shared via native ES imports
@@ -122,9 +122,11 @@ guard, per-order and daily caps). The order row is persisted with its
 `client_order_id` before the POST, so a timeout leaves state `unknown` whose
 only recovery is a lookup by client id, never a blind second submission.
 Replay migrates open local positions into paper orders with deterministic
-`bta-replay-{position_id}` ids persisted before the POST. The Portfolio page
-carries the whole paper view above the labeled local backup; `/trading`
-redirects there.
+The Portfolio page carries the whole paper view (summary, equity curve,
+positions, order lifecycle, per-order performance vs SPY, and a CSV download
+of the open positions); `/trading` redirects there. The former demo portfolio
+was removed: the paper account is the only holdings record, and the manager
+and risk gate read their context from it.
 
 ## Discovery: I Am Feeling Lucky
 

@@ -70,13 +70,15 @@ All optional; each has a built-in fallback.
 | `DEBATE_ROUNDS` | `2` | Bull/bear debate depth: `1` = single round, `2`+ adds one rebuttal exchange (capped at 3) |
 | `STREAM_REASONING` | `0` | Live reasoning stream: `1` streams agent tokens to the UI (off by default: the stream is mostly the final JSON and reads as noise) |
 
-## Demo portfolio and storage
+## Storage
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `STARTING_CASH` | `100000` | Initial simulated portfolio balance |
-| `DEFAULT_POSITION_SIZE` | `10000` | Suggested position value |
-| `DB_PATH` | `portfolio.db` | SQLite app database path for portfolio positions and run history |
+| `DB_PATH` | `portfolio.db` | SQLite app database path for run history and the paper order lifecycle |
+
+Holdings live in the Alpaca paper account, not in the app: there is no local
+portfolio ledger. `STARTING_CASH` and `DEFAULT_POSITION_SIZE` were removed with
+the demo portfolio; the paper account's own balance is the starting cash.
 
 ## Alpaca paper trading
 

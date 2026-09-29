@@ -1,4 +1,4 @@
-BetterTradingAgents is a real-time, multi-agent AI stock research and paper-trading app powered by CrewAI: an improved and streamlined version of the [TradingAgents](https://github.com/TauricResearch/TradingAgents) concept with a faster parallel workflow, live progress, explainable decisions, risk controls, and a simulated portfolio.
+BetterTradingAgents is a real-time, multi-agent AI stock research and paper-trading app powered by CrewAI: an improved and streamlined version of the [TradingAgents](https://github.com/TauricResearch/TradingAgents) concept with a faster parallel workflow, live progress, explainable decisions, risk controls, and an Alpaca paper-trading portfolio.
 
 This wiki holds the deep documentation. The [README](https://github.com/kingabzpro/BetterTradingAgents) stays short on purpose: install, run, and a tour of the app. Everything else lives here.
 
