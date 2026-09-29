@@ -4,7 +4,7 @@ The roadmap moved here from `docs/ROADMAP.md` in the main repository; backtest r
 
 
 Practical next steps for turning the current research demo into a trustworthy
-decision workspace. Last updated: 2026-09-27.
+decision workspace. Last updated: 2026-09-30.
 
 This roadmap is ordered by user value and risk reduction, not novelty. The app
 already has enough agents. The next releases should make existing analysis easier
@@ -169,6 +169,7 @@ Already shipped:
 | P1.5 | Compare decisions with visual price context | Product UX | M | Done (2026-09-25) |
 | P1.6 | Find, filter, print, and export research | Workspace UX | S-M | Done (2026-09-27) |
 | P1.7 | Deterministic market-regime context on every decision | Data + UI | S | Anytime after P0 |
+| P1.8 | One direct LLM call per agent: drop the CrewAI layer | Run logic + dependencies | S-M | Before P2.2 metrics work |
 | P2.1 | Direct paper-trading result loop | Integration | L | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
 
@@ -562,6 +563,54 @@ shows it as plain context; old runs parse with `regime unknown`.
 evaluation will depend on. Momentum payoffs are regime-dependent and crash in
 rebound regimes (Daniel & Moskowitz 2016), so an unscoped momentum-flavored
 track record is exactly the thing users would over-trust.
+
+### P1.8 Replace the CrewAI layer with direct SDK calls
+
+**Problem.** Every run-path LLM call goes through a CrewAI crew that uses none
+of the framework's features: no tools, no delegation, no shared memory. Each
+agent is a one-agent, one-task crew fired once and discarded, so the framework
+is a wrapper around a single chat call. The measured costs of keeping it are
+maintenance costs, not token costs: 56 declared runtime dependencies
+(litellm, chromadb, lancedb, boto3, docling, onnxruntime and more) that
+roughly double the venv; a coupling to internal APIs
+(`crewai.events.stream_context` for per-agent streaming) that can break on any
+upgrade; and a hidden second LLM call: CrewAI's output converter re-asks the
+full prompt through its own retry when the first response fails validation
+before `workflow.py`'s classified retries ever see the failure, so malformed
+outputs are double-billed and missing from the run's token accounting. The
+evidence-gathering the agents appear to do is already deterministic Python
+(`app/tools/`), so the only thing CrewAI contributes is the call itself, which
+the `openai` SDK (already installed as a transitive dependency) does directly.
+
+**Build.**
+
+- Replace each agent's `build_agent` / `build_task` crew pair with one direct
+  `chat.completions` call against the role's configured `base_url` (the
+  Responses API only where the provider implements it; OpenAI-compatible
+  endpoints such as GLM and DeepSeek mostly speak `/chat/completions` only).
+- Migrate `app/chat.py` and `app/memory.py`'s reflection call in the same pass
+  so the `crewai` dependency leaves `pyproject.toml` entirely.
+- Native `response_format` JSON replaces `extract_json`'s three fallback parse
+  paths; keep the per-role feature-detect fallbacks for providers that reject
+  JSON mode or streaming. The silent converter re-ask must not survive the
+  migration: a malformed response triggers exactly one visible, logged retry.
+- Keep prompts byte-identical to today's (replicate the scaffold the framework
+  injects) so outputs stay comparable, and bump `DECISION_POLICY_VERSION` in
+  the same commit since prompt plumbing changed.
+- Verify with the offline checks, one live run, and one mock backtest replay
+  against the pre-migration results.
+
+**Acceptance.** A run produces the same events, results schema, and depth
+profiles as before; `grep crewai app/` is empty and the dependency tree is
+gone from the venv; a malformed LLM response costs exactly one visible retry;
+mock mode, streaming on and off, chat, reflection, and backtest replay all
+pass; run durations and token accounting match or improve.
+
+**Why now.** It is a net code deletion that simplifies every later milestone:
+P2.2's structured run metrics get clean per-call usage and failure classes
+straight from the SDK, and the upgrade risk disappears with the dependency.
+Do it after the current paper-trading state is merged and before the P2.2
+metrics work starts.
 
 ## P2 - Connect safely and operate reliably
 
