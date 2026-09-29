@@ -172,6 +172,7 @@ Already shipped:
 | P1.8 | One direct LLM call per agent: drop the CrewAI layer | Run logic + dependencies | S-M | Before P2.2 metrics work |
 | P2.1 | Direct paper-trading result loop | Integration | L | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
+| P2.3 | Broker state stays in sync and fails loud | Broker + operations | M | With P2.2 |
 
 ## P0 - Make today's analysis useful
 
@@ -671,6 +672,64 @@ single-user app but not for a public multi-user deployment.
 rolls back. Operators can distinguish provider, model, data, and validation failures
 without exposing sensitive payloads.
 
+### P2.3 Broker sync and failure hardening
+
+**Problem.** The paper loop trusts the local `broker_orders` view to agree with
+Alpaca, but reconciliation today is per order and only runs when a read path
+touches the row (`refresh_order`). Order state that moves while nobody is
+watching leaves the app silently stale: an order that fills after the page is
+closed, a submit timeout parked as `unknown`, a process killed mid-POST, an
+order canceled or a position traded directly in Alpaca's own UI, a partial
+fill sitting between states. Nothing sweeps non-terminal rows, so
+`pending_submit` / `unknown` rows converge only if a user happens to reopen
+the page, per-order performance can be graded against an outdated fill, and
+two fast SELL reviews can both pass the caps before either order exists
+upstream. Read-path failures (429, 5xx, lost connection) surface as one-shot
+messages with no backoff, and a refactor can ship callers whose helpers no
+longer exist because no offline check exercises every broker path.
+
+**Build.**
+
+- One reconciliation sweep that runs on startup and on a slow interval: walk
+  every local row that is not terminal (`pending_submit`, `unknown`,
+  partially filled) and settle it by `client_order_id` through the existing
+  `refresh_order` path. Every row must end terminal or visibly flagged
+  `unresolved`; silent staleness is the failure to eliminate.
+- A bulk drift check: compare settled local orders against Alpaca's orders by
+  client id and against positions, and render an explicit out-of-sync banner
+  when the two disagree (external trades, manual cancels) instead of blending
+  the numbers into the performance loop.
+- Startup recovery: settle rows left `pending_submit` / `unknown` by the last
+  process before new submissions are accepted, so a crash mid-POST can never
+  wedge the duplicate guard.
+- A partial-fill and concurrency policy: caps and sells read `filled_qty` and
+  in-flight orders, so a filled review and a pending review of the same
+  ticker cannot both pass the notional and position guards.
+- Classified retries on broker read paths: 429/5xx/network get the same
+  backoff-and-retry treatment as the LLM calls, with mapped human messages;
+  raw SDK errors never reach the UI.
+- Keep the paper-only guarantees intact: reconciliation is read-only against
+  the paper host, and no new configuration can point the client at live
+  trading.
+- Extend `scripts/check_paper_trading.py`: timeout leaves `unknown` and the
+  sweep settles it; restart sweep clears a wedged guard; drift renders the
+  banner; concurrent same-ticker reviews cannot both pass; and a static pass
+  asserting every broker symbol called is defined (the P2.1 merge briefly
+  shipped exactly that break).
+
+**Acceptance.** Kill the server mid-submit, restart, and the row converges to
+its true state with no user action. An order filled in Alpaca's UI while the
+app was closed shows the correct status and performance on the next open, and
+externally caused drift is flagged, not blended. Two quick SELL reviews on the
+same ticker cannot both pass the caps. Every broker failure class renders as a
+mapped message. All checks pass with no live calls.
+
+**Why now.** P2.1 made orders possible; this makes the order record
+trustworthy before the decision-memory performance loop and any P2.2 metrics
+are built on top of it. A paper ledger that can silently disagree with the
+broker would poison exactly the evaluation the rest of the roadmap depends
+on.
+
 ## Explicitly deferred
 
 - More analyst personas: measure the five current researchers first
@@ -716,7 +775,7 @@ without exposing sensitive payloads.
 |---|---|
 | Trustworthy research | P0 complete; freshness, coverage, cancellation, keyboard, and mobile checks pass |
 | Evidence-based logic | P1.1 and P1.2 complete; a holdout report with baselines and sample sizes exists |
-| Paper execution | P1.3 and P2.1 complete; duplicate, partial-fill, rejection, and cancel tests pass |
+| Paper execution | P1.3, P2.1, and P2.3 complete; duplicate, partial-fill, rejection, cancel, and sync tests pass |
 | Shared deployment | P2.2 complete; owner isolation and migration rollback are tested |
 
 ## Research anchors
