@@ -171,6 +171,7 @@ Already shipped:
 | P2.1 | Direct paper-trading result loop | Integration | L | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
 | P2.3 | Broker state stays in sync and fails loud | Broker + operations | M | With P2.2 |
+| P2.4 | Autopilot expansion: auto-exit rules, bear-market brake, session notifications | Automation + broker | M | After the automated-sessions base lands |
 
 ## P0 - Make today's analysis useful
 
@@ -730,6 +731,59 @@ trustworthy before the decision-memory performance loop and any P2.2 metrics
 are built on top of it. A paper ledger that can silently disagree with the
 broker would poison exactly the evaluation the rest of the roadmap depends
 on.
+
+### P2.4 Autopilot expansion: auto-exit rules, bear-market brake, session notifications
+
+**Problem.** The automated paper-trading sessions (`app/automation.py`,
+2026-09-30) open and close positions only through the manager's session
+decisions, at most once per `AUTOMATION_INTERVAL_MINUTES` while the market is
+open. Three gaps follow. Between sessions nothing protects an open position:
+a 15% intraday drawdown waits up to four hours for the next session's
+judgment. The regime is ignored: a fresh BUY on an intact momentum screen is
+just as welcome the day SPY loses its 200-day average as the day it reclaims
+it. And sessions are silent: unless the user is watching the Portfolio page,
+the autopilot's actions (orders, decisions, skip reasons) leave no trace in
+any channel the user actually monitors. These three expansions were picked by
+the user on 2026-09-30 as the next automation work.
+
+**Build.**
+
+- Auto-exit rules (no LLM): a price-only check, default every 5 minutes while
+  the market is open, evaluates every open paper position against three
+  deterministic rules: stop-loss percent below the fill price, take-profit
+  percent above it, and a maximum holding age. A triggered rule submits an
+  exit through a thin `submit_exit_order` sibling in `app/broker.py` that
+  reuses every existing guard (kill switch, caps, anti-short haircut, duplicate
+  and daily limits) except the decision-match check, because no analyst
+  produced a SELL call for a price-triggered exit; the row records the machine
+  reason (`stop_loss` / `take_profit` / `max_hold`) where a decision would sit,
+  and the session card and order history render it. Only one exit attempt per
+  position and reason per day; repeated trigger-and-reject loops must be
+  impossible.
+- Bear-market brake: when SPY's latest close is below its 200-day simple
+  moving average, scheduled and manual sessions still research and still exit,
+  but BUY submissions are skipped and recorded as `braked` with the regime
+  reading. Deterministic, no LLM cost. This is the operator-facing slice of
+  P1.7; the per-decision regime context block stays a separate item.
+- Session notifications: one plain-text webhook POST per finished session
+  (Discord/Slack/generic incoming-webhook URL in `.env`), carrying the session
+  outcome: orders with statuses, the decision summary, or the skip reason.
+  No credentials, no holdings detail beyond what the Portfolio page already
+  shows. An unreachable webhook logs a warning and never delays or blocks the
+  loop; the notification is fire-and-forget with one short timeout.
+
+**Acceptance.** A synthetic 20% drawdown produces exactly one exit with reason
+`stop_loss`, the haircut still applies, and a second trigger the same day is
+refused. With SPY below its 200-day average, a session completes with BUYs
+marked `braked` and any SELLs still flowing. A dead webhook URL leaves the
+next session unaffected. Offline checks fake the price feed and the webhook,
+and no check hits the network.
+
+**Why now.** The sessions base manages entries but nothing else; these three
+make it safe to leave running unattended, which is the point of running
+sessions at all. P2.3's reconciliation sweep pairs naturally with it: an
+auto-exit must settle to its true fill state before the next rule check reads
+the position.
 
 ## Explicitly deferred
 
