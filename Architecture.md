@@ -14,9 +14,7 @@ flowchart LR
     PM --> RG["🛡️ Risk gate<br/>sizing · caps · forecast check"]
     RG --> OUT["✅ BUY · HOLD · SELL"]
     OUT --> C["💬 Manager chat"]
-    OUT --> O["🧾 Paper order<br/>explicit confirm"]
-    O --> A["🟢 Alpaca paper account"]
-    A --> P["📊 Portfolio page<br/>equity · orders · alpha vs SPY"]
+    OUT --> O["🧾 Paper order"]
 ```
 
 The research, data-fetch, and debate stages run concurrently with `asyncio.gather`; every agent is a single-agent CrewAI crew, so one agent failing never kills a run (its slot becomes None and downstream agents are told the input is missing). Multiple tickers run side by side, with one portfolio snapshot shared across the run. LLM failures get one classified retry each: 429/5xx waits and retries (1s, then 4s), a rejected `response_format` disables JSON mode for the role, a rejected stream disables streaming, and malformed output is retried once with the validation error fed back.
