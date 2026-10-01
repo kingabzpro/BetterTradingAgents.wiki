@@ -1,52 +1,41 @@
-BetterTradingAgents is a real-time, multi-agent AI stock research and paper-trading app powered by CrewAI: an improved and streamlined version of the [TradingAgents](https://github.com/TauricResearch/TradingAgents) concept with a faster parallel workflow, live progress, explainable decisions, risk controls, scheduled paper-trading sessions (autopilot), and in-app settings with OS-keychain secret storage.
+# 👋 Welcome
 
-This wiki holds the deep documentation. The [README](https://github.com/kingabzpro/BetterTradingAgents) stays short on purpose: install, run, and a tour of the app. Everything else lives here.
+BetterTradingAgents is a crew of AI agents that researches stocks for you. Five analysts dig into technicals, fundamentals, news, Reddit vibes, and a price forecast, a bull and a bear argue about it, and a manager makes the final **BUY / HOLD / SELL** call with the full reasoning attached. Connect a free Alpaca paper account and the calls turn into simulated orders, with an optional autopilot that runs whole sessions on a schedule.
+
+> [!WARNING]
+> Educational project, not investment advice. Everything trades on a paper account; nothing here touches real money.
+
+## Start here (about 5 minutes)
+
+1. Install [Python 3.12+](https://www.python.org/) and [uv](https://docs.astral.sh/uv/).
+2. Grab the code and dependencies:
+   ```bash
+   git clone https://github.com/kingabzpro/BetterTradingAgents.git
+   cd BetterTradingAgents
+   uv sync
+   ```
+3. Get **one LLM key** (pick whichever looks easiest on [Providers](Providers)). No key yet? Skip this: the app runs in clearly labeled mock mode without one.
+4. `uv run setup` answers a few questions and writes your `.env`. Then `uv run app`.
+5. Open http://127.0.0.1:8000, click a quick-add chip like `NVDA, AMD, META`, hit **Analyze Stocks**, and watch the agents work.
+
+From there: read the [Usage](Usage) walkthrough, make the calls yours in the per-ticker manager chat, and poke around [Configuration](Configuration) when you want to tune things. Everything can also be changed later in the app's Settings page, no file editing and no restarts.
 
 ![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/home.png)
-
-## Quick start
-
-```bash
-git clone https://github.com/kingabzpro/BetterTradingAgents.git
-cd BetterTradingAgents
-uv sync        # install dependencies
-uv run setup   # interactive wizard: pick a provider, paste keys, done
-uv run app     # start the app on http://127.0.0.1:8000
-uv run test    # fast offline check suite
-```
-
-No LLM key? The complete workflow runs in clearly labeled rule-based mock mode on live market data.
 
 ## Pages
 
 | Page | What it covers |
 |---|---|
-| [Usage](Usage) | Screen-by-screen walkthrough: analysis, results, chat, discovery, paper trading, autopilot, notifications, settings |
-| [Configuration](Configuration) | The Settings page, every environment variable, the setup wizard, recommended models, per-role model splits |
+| [Providers](Providers) | Where to get every key, with sign-up links and what's optional |
+| [Usage](Usage) | Screen-by-screen walkthrough: analysis, results, chat, paper trading, autopilot, notifications |
+| [Configuration](Configuration) | Every environment variable, recommended models, per-role model splits |
 | [API](API) | REST endpoints, the full result schema, SSE events |
-| [Architecture](Architecture) | The pipeline, module layout, and how each subsystem works (forecast, sentiment, memory, risk gate, paper trading, autopilot, settings and secrets, drive-by guard, notifications, discovery, cost estimate) |
-| [Backtesting](Backtesting) | Walk-forward replay, point-in-time rules, grading, baselines, holdout and paired experiments |
-| [Testing](Testing) | The offline check catalog and how to run each group |
-| [Roadmap](Roadmap) | The research-backed development plan and what has shipped |
-| [Accessibility](Accessibility) | The verification protocol: automated browser smoke test plus the manual screen-reader pass |
+| [Architecture](Architecture) | How each subsystem works, module by module |
+| [Backtesting](Backtesting) | Replay the pipeline at past dates and grade it honestly |
+| [Testing](Testing) | The offline check catalog |
+| [Roadmap](Roadmap) | What shipped and what's next |
+| [Accessibility](Accessibility) | The verification protocol |
 
-## Research backing
+## Why trust the design?
 
-- [TradingAgents: Multi-Agents LLM Financial Trading Framework](https://arxiv.org/abs/2412.20138) -
-  the multi-agent design this project improves on: parallel research, bull/bear
-  debate, risk oversight, and reflection.
-- [Jegadeesh & Titman (1993)](https://ideas.repec.org/r/bla/jfinan/v48y1993i1p65-91.html) and
-  [Barroso & Santa-Clara (2015)](https://ideas.repec.org/a/eee/jfinec/v116y2015i1p111-120.html) -
-  the formation momentum and volatility scaling behind the discovery score.
-
-The curated list, and how each finding shapes the plan, is on the
-[Roadmap](Roadmap) (subsystem evidence, evaluation honesty, and the paper's
-limits); component-level discovery citations live on the
-[Architecture](Architecture) page.
-
-## The short version
-
-Enter up to five stock tickers. Five researchers (technical, fundamental, news, social sentiment, forecast) work in parallel, bull and bear debate with a rebuttal round, and a risk-gated **BUY / HOLD / SELL** decision comes back with a suggested position size and the full reasoning trail. Every completed call is remembered and graded against what the market actually did, so the Portfolio Manager brings a track record to the next decision.
-
-> [!WARNING]
-> BetterTradingAgents is an educational project, not investment advice. The portfolio is simulated; nothing in this project executes real trades.
+You shouldn't, until you've seen the receipts. The multi-agent shape improves on the [TradingAgents paper](https://arxiv.org/abs/2412.20138), the discovery screen's momentum score follows the published literature, and every call the app makes is graded against what the market actually did 21 days later. The curated reading list lives on the [Roadmap](Roadmap).

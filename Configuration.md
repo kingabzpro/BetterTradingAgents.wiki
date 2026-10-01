@@ -1,6 +1,8 @@
 # Configuration
 
-Run `uv run setup` to configure interactively, or copy [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example) to `.env` and override only what you need. Every setting is optional; without an LLM key, the app starts in mock mode. The groups below mirror the sections of `.env.example`, and the defaults live in `app/config.py`.
+Only need keys? [Providers](Providers) has the sign-up links and tells you which ones actually matter.
+
+Run `uv run setup` to configure interactively, or copy [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example) to `.env` and override only what you need. Every setting is optional; without an LLM key, the app starts in mock mode. The groups below mirror the sections of `.env.example`, the defaults live in `app/config.py`, and everything here is also editable in the app's Settings page without a restart.
 
 ## The Settings page
 

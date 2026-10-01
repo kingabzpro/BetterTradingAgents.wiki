@@ -1,6 +1,14 @@
 # Usage
 
-Screen-by-screen walkthrough of the app. The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
+Screen-by-screen walkthrough of the app. New here? This is the whole first run:
+
+1. Add a ticker (or click a quick-add chip) and hit **Analyze Stocks**.
+2. Watch the five researchers, the bull/bear debate, and the manager light up.
+3. Expand the ticker card and read why it said what it said.
+4. Ask the manager a follow-up question in the chat.
+5. Optional: add your Alpaca paper keys on the Settings page and the calls become simulated orders.
+
+Need a key first? [Providers](Providers) has the sign-up links. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
 
 ![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/home.png)
 
