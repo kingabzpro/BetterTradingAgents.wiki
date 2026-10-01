@@ -22,7 +22,7 @@ Where the project is and where it's going. Last updated: 2026-10-01. The guiding
 | P1.5 | Compare decisions with price context | Done (2026-09-25) |
 | P1.6 | Find, filter, print, and export research | Done (2026-09-27) |
 | P1.7 | Deterministic market-regime context | Next up |
-| P1.8 | Drop the CrewAI layer | Next up |
+| P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 | P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Planned |
@@ -41,10 +41,6 @@ Parallel research, bull/bear debate with rebuttals, and a risk-gated BUY/HOLD/SE
 ### P1.7 Deterministic market-regime context
 
 A small deterministic block (SPY versus its 200-day average, volatility regime) attached to every decision so calls carry regime awareness without a new agent or LLM cost.
-
-### P1.8 Drop the CrewAI layer
-
-The eight agents are eight prompt-only LLM calls over precomputed data; no CrewAI feature (tools, delegation, memory) is used, while keeping it costs dozens of runtime dependencies, a hidden second LLM call on malformed JSON, and internal-API coupling. The swap goes to direct chat.completions calls, keeps prompts byte-identical, migrates the manager chat and memory modules too, and bumps the decision policy version.
 
 ### P1.9 Accuracy report: past calls vs realized 21-day performance
 
@@ -70,6 +66,7 @@ Detect unconfigured providers from the settings snapshot, walk through key entry
 
 ## Explicitly deferred
 
+- Dropping the CrewAI layer (owner decision 2026-10-01: keep CrewAI). The measured case for the swap was that the eight agents are prompt-only calls over precomputed data, exercising no tools, delegation, or memory features, with a heavy dependency tree and a hidden second LLM call on malformed JSON. The call is to keep it: the agent abstraction, LiteLLM provider routing, and the shortest path to real tool use later are worth it, and "powered by CrewAI" is part of the project. If keeping: pin the CrewAI version so a major cannot break the pipeline, and revisit only if dependency weight or the hidden-retry behavior becomes a real problem.
 - More analyst personas: measure the five current researchers first (per-component attribution and cost awareness, arXiv 2603.27539).
 - More than two debate rounds: only ship if the paired holdout experiment wins.
 - Trader risk personalities: if ever explored, add personality as a paired-experiment dimension and let the holdout verdict decide.
