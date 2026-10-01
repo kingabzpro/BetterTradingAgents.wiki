@@ -1,5 +1,3 @@
-# Accessibility verification
-
 This protocol moved here from `docs/ACCESSIBILITY.md` in the main repository.
 
 

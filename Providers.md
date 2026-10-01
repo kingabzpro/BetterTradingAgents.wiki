@@ -1,5 +1,3 @@
-# Where to get keys
-
 Short version: **one LLM key** makes the agents smart, and **four free provider keys** unlock the full experience: sentiment, fundamentals, forecasts, and paper trading. They are not nice-to-haves, grab all of them; the whole set takes about ten minutes.
 
 No key at all? The app still runs in **mock mode**: the whole workflow works on live market data with rule-based agents, clearly labeled so you know what you're looking at. Great for a first look.

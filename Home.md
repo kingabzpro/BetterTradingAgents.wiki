@@ -1,5 +1,3 @@
-# 👋 Welcome
-
 BetterTradingAgents is a crew of AI agents that researches stocks for you. Five analysts dig into technicals, fundamentals, news, Reddit vibes, and a price forecast, a bull and a bear argue about it, and a manager makes the final **BUY / HOLD / SELL** call with the full reasoning attached. Connect a free Alpaca paper account and the calls turn into simulated orders, with an optional autopilot that runs whole sessions on a schedule.
 
 > [!WARNING]

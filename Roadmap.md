@@ -1,5 +1,3 @@
-# Roadmap
-
 The roadmap moved here from `docs/ROADMAP.md` in the main repository; backtest reports it references stay in [`backtests/`](https://github.com/kingabzpro/BetterTradingAgents/tree/main/backtests).
 
 

@@ -1,5 +1,3 @@
-# Testing
-
 Every check is a standalone script in [`scripts/`](https://github.com/kingabzpro/BetterTradingAgents/tree/main/scripts) with a docstring explaining what it covers. No CI required: each is offline and hermetic unless noted.
 
 ## Commands

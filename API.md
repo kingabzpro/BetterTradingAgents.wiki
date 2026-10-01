@@ -1,5 +1,3 @@
-# API
-
 The app serves a JSON REST API plus one SSE stream. Every response body is a documented Pydantic model; this page walks through what each endpoint returns. Base URL when running locally: `http://127.0.0.1:8000`.
 
 Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header (the browser generates and stores one); without it, listings return empty.

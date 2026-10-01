@@ -1,5 +1,3 @@
-# Backtesting
-
 The walk-forward harness answers "is the pipeline better than buy-and-hold?" It replays the full analysis at each grid date using only data known at that date.
 
 ```bash

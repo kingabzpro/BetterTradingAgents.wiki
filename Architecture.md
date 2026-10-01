@@ -1,5 +1,3 @@
-# Architecture
-
 How the system is built and how each subsystem works. The [README](https://github.com/kingabzpro/BetterTradingAgents) covers what a user sees; this page covers why it is built that way.
 
 ## The pipeline

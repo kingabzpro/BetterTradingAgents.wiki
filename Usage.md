@@ -1,5 +1,3 @@
-# Usage
-
 Screen-by-screen walkthrough of the app. New here? This is the whole first run:
 
 1. Add a ticker (or click a quick-add chip) and hit **Analyze Stocks**.
