@@ -23,6 +23,7 @@ Where the project is and where it's going. Last updated: 2026-10-01. The guiding
 | P1.6 | Find, filter, print, and export research | Done (2026-09-27) |
 | P1.7 | Deterministic market-regime context | Next up |
 | P1.8 | Drop the CrewAI layer | Next up |
+| P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Planned |
 | P2.3 | Broker sync and failure hardening | Planned |
@@ -44,6 +45,10 @@ A small deterministic block (SPY versus its 200-day average, volatility regime) 
 ### P1.8 Drop the CrewAI layer
 
 The eight agents are eight prompt-only LLM calls over precomputed data; no CrewAI feature (tools, delegation, memory) is used, while keeping it costs dozens of runtime dependencies, a hidden second LLM call on malformed JSON, and internal-API coupling. The swap goes to direct chat.completions calls, keeps prompts byte-identical, migrates the manager chat and memory modules too, and bumps the decision policy version.
+
+### P1.9 Accuracy report: past calls vs realized 21-day performance
+
+The grading already exists in the database (every call is matured 21 days later on realized return and alpha vs SPY) and offline in the benchmark scorecard, but the app never shows it. Build an in-app **Accuracy** view: one row per matured decision with ticker, date, call, confidence, entry price, the stock's realized 21-day return, SPY's return over the same window, alpha, and a verdict (right, wrong, or neutral, using the same plus/minus thresholds as the grading rules). Aggregates on top: hit rate per decision type, mean alpha, and a pending count for calls still inside their window. Reuse the existing grading pipeline instead of new math, and keep the honest small-sample labeling ("n=10" reads as a curiosity, not a stat). This is the answer to the question every user asks on day two: "so how accurate is it, actually?"
 
 ### P2.2 Deployment and operational hardening
 
