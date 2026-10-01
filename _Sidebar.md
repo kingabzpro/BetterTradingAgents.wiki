@@ -8,6 +8,5 @@
 - [Backtesting](Backtesting)
 - [Testing](Testing)
 - [Roadmap](Roadmap)
-- [Accessibility](Accessibility)
 
 [README](https://github.com/kingabzpro/BetterTradingAgents) · [Issues](https://github.com/kingabzpro/BetterTradingAgents/issues)

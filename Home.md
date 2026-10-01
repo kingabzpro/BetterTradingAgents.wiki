@@ -32,7 +32,6 @@ From there: read the [Usage](Usage) walkthrough, make the calls yours in the per
 | [Backtesting](Backtesting) | Replay the pipeline at past dates and grade it honestly |
 | [Testing](Testing) | The offline check catalog |
 | [Roadmap](Roadmap) | What shipped and what's next |
-| [Accessibility](Accessibility) | The verification protocol |
 
 ## Why trust the design?
 
