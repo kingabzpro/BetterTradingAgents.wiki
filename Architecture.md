@@ -6,7 +6,10 @@ How the system is built and how each subsystem works. The [README](https://githu
 
 ```mermaid
 flowchart LR
-    T["📈 Tickers<br/>up to five per run"] --> D["📡 Market data<br/>yfinance · Finnhub · Olostep · TimeGPT"]
+    SETTINGS["⚙️ Settings<br/>every knob applied live<br/>secrets in the OS keychain"]
+    SETTINGS -.-> D["📡 Market data<br/>yfinance · Finnhub · Olostep · TimeGPT"]
+    SETTINGS -.-> PM
+    T --> D
 
     subgraph RESEARCH["🔬 Research: five analysts in parallel"]
         direction TB
@@ -37,6 +40,10 @@ flowchart LR
     ORDER --> BROKER["🛡️ Alpaca paper adapter<br/>server-side guards · client_order_id idempotency"]
     BROKER --> PAPER["🟢 Alpaca paper account<br/>simulated fills, never live"]
     PAPER --> PORT["📊 Portfolio page<br/>equity curve · order lifecycle<br/>return + alpha vs SPY"]
+    PORT --> AUTO["🤖 Autopilot sessions<br/>scheduled · risk-gated · recorded"]
+    AUTO -.->|"candidates and held tickers<br/>on a schedule"| T
+    AUTO -.->|"orders through the same guards"| BROKER
+    AUTO --> NOTIFY["🔔 Desktop notification<br/>session finished"]
 ```
 
 The research, data-fetch, and debate stages run concurrently with `asyncio.gather`; every agent is a single-agent CrewAI crew, so one agent failing never kills a run (its slot becomes None and downstream agents are told the input is missing). Multiple tickers run side by side, with one portfolio snapshot shared across the run. LLM failures get one classified retry each: 429/5xx waits and retries (1s, then 4s), a rejected `response_format` disables JSON mode for the role, a rejected stream disables streaming, and malformed output is retried once with the validation error fed back.
