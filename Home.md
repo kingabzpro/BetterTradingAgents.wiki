@@ -14,7 +14,7 @@ BetterTradingAgents is a crew of AI agents that researches stocks for you. Five 
    cd BetterTradingAgents
    uv sync
    ```
-3. Get **one LLM key** (pick whichever looks easiest on [Providers](Providers)). No key yet? Skip this: the app runs in clearly labeled mock mode without one.
+3. Get **one LLM key** (pick whichever looks easiest on [Providers](Providers)). No key yet? Skip this: the app runs in clearly labeled mock mode without one. When you're ready for the full experience, grab the free data keys on the same page.
 4. `uv run setup` answers a few questions and writes your `.env`. Then `uv run app`.
 5. Open http://127.0.0.1:8000, click a quick-add chip like `NVDA, AMD, META`, hit **Analyze Stocks**, and watch the agents work.
 

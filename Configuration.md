@@ -28,13 +28,25 @@ Everything on this page is also editable in the app: launch it and open **Settin
 
 ## Recommended models
 
-For the best balance of **price, accuracy, and speed**, start with DeepSeek V4 Flash, Qwen3.8 Flash, or GLM-5.3-Flash. Provider pricing and availability can vary by region.
+Two jobs, two models: a fast one for the researchers and debaters, a stronger one for the manager's call. Sign-up links live on [Providers](Providers).
+
+**For fast agent work**, we recommend one of:
 
 | Provider | `LLM_MODEL` value | Why choose it |
 |---|---|---|
-| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) | `deepseek-v4-flash` | Fast, cost-efficient general reasoning for multi-agent runs |
-| [Alibaba Cloud Qwen](https://www.alibabacloud.com/help/en/model-studio/getting-started/models) | `qwen3.8-flash` | High-speed model with strong instruction following and a large context window |
-| [Z.AI](https://docs.z.ai/guides/vlm/glm-5.3-flash) | `glm-5.3-flash` | Efficient reasoning with strong quality at a lower serving cost |
+| OpenAI | `gpt-6-luna` | Fast agent work at list prices that stay cheap per run |
+| Z.AI | `glm-5.3-flash` | Efficient reasoning with strong quality at a lower serving cost |
+| DeepSeek | `deepseek-4.1-flash` | Cost-efficient general reasoning for multi-agent runs |
+
+**For reasoning and the report** (the manager override), we recommend one of:
+
+| Provider | `LLM_MODEL_MANAGER` value | Why choose it |
+|---|---|---|
+| OpenAI | `gpt-6.1-sol` | Deeper reasoning for the final BUY/HOLD/SELL call |
+| Z.AI | `glm-5.3` | Strong judgment without premium pricing |
+| MiniMax | `minimax-v2.6-pro` | Strong long-form analysis for the decision report |
+
+Set the fast one as `LLM_MODEL` and the strong one as `LLM_MODEL_MANAGER` (see Per-role models below). Model ids shift over time: copy the exact id from your provider's console. Pricing and availability vary by region.
 
 ## Per-role models
 

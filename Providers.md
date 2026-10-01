@@ -1,6 +1,6 @@
 # Where to get keys
 
-Short version: you need **one LLM key** to make the agents smart. Everything else is optional, and each optional provider has a free tier plus a built-in fallback, so missing keys never break the app.
+Short version: **one LLM key** makes the agents smart, and **four free provider keys** unlock the full experience: sentiment, fundamentals, forecasts, and paper trading. They are not nice-to-haves, grab all of them; the whole set takes about ten minutes.
 
 No key at all? The app still runs in **mock mode**: the whole workflow works on live market data with rule-based agents, clearly labeled so you know what you're looking at. Great for a first look.
 
@@ -16,14 +16,34 @@ Click a link, create the account, copy the API key it hands you, paste it in. Th
 | [Alibaba Qwen](https://modelstudio.console.alibabacloud.com/) | opens Model Studio, where the DashScope key lives | Fast models with big context windows |
 | [OpenAI](https://platform.openai.com/api-keys) | opens the OpenAI API key page | The classic; usually the priciest option |
 
-Every one of those pages walks you through creating an account first if you don't have one; the key is a string like `sk-...` on the same screen. Recommended starters: GLM-5.3-Flash, DeepSeek V4 Flash, or Qwen3.8 Flash. A typical analysis costs a few cents.
+Every one of those pages walks you through creating an account first if you don't have one; the key is a string like `sk-...` on the same screen.
 
-## Optional extras (free tiers, nice to have)
+## Which model? (our recommendations)
 
-| Key | Click here to sign up | What it adds |
+Two jobs, two tastes:
+
+**For fast agent work** (the five researchers and the debate), we recommend one of:
+
+- OpenAI GPT-6 Luna (`gpt-6-luna`)
+- GLM-5.3-Flash (`glm-5.3-flash`)
+- DeepSeek 4.1 Flash (`deepseek-4.1-flash`)
+
+**For reasoning and coming up with a good report** (the manager's final call), we recommend one of:
+
+- GPT-6.1 Sol (`gpt-6.1-sol`)
+- GLM-5.3 (`glm-5.3`)
+- MiniMax v2.6 Pro (`minimax-v2.6-pro`)
+
+Put the fast one in `LLM_MODEL` and the strong one in `LLM_MODEL_MANAGER` (Settings page or `.env`), so the crew runs cheap and the judgment runs deep. Model ids shift over time: copy the exact id from your provider's console. A typical analysis costs a few cents.
+
+## The data and paper-trading keys (required)
+
+These are not nice-to-haves: Finnhub, Olostep, and Nixtla feed the analysts, and Alpaca is what turns decisions into simulated trades. All four are free to start.
+
+| Key | Click here to sign up | What it unlocks |
 |---|---|---|
 | [Finnhub](https://finnhub.io/register) | straight to the free registration | Company fundamentals and news (falls back to yfinance without it) |
-| [Olostep](https://www.olostep.com/) | homepage, then **Sign up** | Reddit and StockTwits sentiment, plus a news-search fallback |
+| [Olostep](https://www.olostep.com/) | homepage, then **Sign up**; free credits to start | Reddit and StockTwits sentiment, plus a news-search fallback |
 | [Nixtla TimeGPT](https://dashboard.nixtla.io/) | straight to the dashboard login/signup, free credits included | A 5-day AI price forecast (falls back to a local trend model) |
 | [Alpaca paper](https://app.alpaca.markets/signup) | straight to the free account signup | Turns decisions into simulated orders and makes the Trades page live. Your API keys are in the **paper trading** section of the dashboard |
 
@@ -34,4 +54,4 @@ Two ways, both fine:
 1. Run `uv run setup`: the wizard asks for everything, hides your key while you type, and can test it with one real request.
 2. Launch the app and open **Settings**: keys saved there are stored in your OS keychain (Windows Credential Manager and friends), not in a file.
 
-Skipped an optional key? No drama. The app tells you which provider answered what, and thin or missing data reads as "not a signal" instead of being invented.
+Missing one key while you set up? No drama: the app falls back gracefully and tells you which provider answered what, and thin or missing data reads as "not a signal" instead of being invented. But for the real experience, get all of them.
