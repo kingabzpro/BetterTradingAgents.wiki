@@ -1,5 +1,6 @@
 **[Home](Home)**
 
+- [Usage](Usage)
 - [Configuration](Configuration)
 - [API](API)
 - [Architecture](Architecture)

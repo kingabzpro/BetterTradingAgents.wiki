@@ -4,7 +4,7 @@ The roadmap moved here from `docs/ROADMAP.md` in the main repository; backtest r
 
 
 Practical next steps for turning the current research demo into a trustworthy
-decision workspace. Last updated: 2026-09-30.
+decision workspace. Last updated: 2026-10-01.
 
 This roadmap is ordered by user value and risk reduction, not novelty. The app
 already has enough agents. The next releases should make existing analysis easier
@@ -152,6 +152,24 @@ Already shipped:
   CSS with no navigation or controls, and exports cover one run as JSON from
   the existing run-detail response plus the visible portfolio rows as CSV,
   both through browser APIs with no new endpoints or libraries
+- automated paper-trading sessions (autopilot base, `app/automation.py`,
+  committed 2026-10-01): a background asyncio loop runs full research-and-trade
+  sessions on a schedule with no human click; discovery candidates plus held
+  tickers go through the ordinary pipeline, BUYs need the confidence bar and
+  are never added to an existing position, SELLs only exit held positions,
+  every order rides `broker.submit_order` so all manual-click guards still
+  apply, and sessions persist with decisions, orders, and errors on the
+  Portfolio page card with a persisted on/off toggle and a manual "run now"
+- in-app settings with OS-keychain secrets (ROADMAP P2.5): a sidebar Settings
+  page edits every `.env` value with live apply (no restart), secrets go to
+  the OS credential vault via keyring and never touch the database or any API
+  response, saved overrides live in SQLite on top of the `.env` defaults with
+  a Reset action, and a drive-by guard middleware rejects non-loopback Host
+  headers and cross-site Origin headers (see [Architecture](Architecture))
+- browser notifications for finished autopilot sessions (ROADMAP P2.6): an
+  opt-in Notification on the Trades page fires once per completed or failed
+  session with a summary, deduped across reloads; skipped sessions stay
+  silent
 
 ## Priority map
 
@@ -171,7 +189,10 @@ Already shipped:
 | P2.1 | Direct paper-trading result loop | Integration | L | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Platform | M | Before any shared deployment |
 | P2.3 | Broker state stays in sync and fails loud | Broker + operations | M | With P2.2 |
-| P2.4 | Autopilot expansion: auto-exit rules, bear-market brake, session notifications | Automation + broker | M | After the automated-sessions base lands |
+| P2.4 | Autopilot expansion: auto-exit rules, bear-market brake, webhook notifications | Automation + broker | M | After the automated-sessions base lands |
+| P2.5 | In-app settings with OS-keychain secrets, applied live | UX + config + security | S-M | Done (2026-10-01) |
+| P2.6 | Browser notifications for finished autopilot sessions | UX | S | Done (2026-10-01) |
+| P2.7 | Guided first-run onboarding in the web UI | UX + config | M | After P2.5 |
 
 ## P0 - Make today's analysis useful
 
@@ -765,12 +786,15 @@ the user on 2026-09-30 as the next automation work.
   but BUY submissions are skipped and recorded as `braked` with the regime
   reading. Deterministic, no LLM cost. This is the operator-facing slice of
   P1.7; the per-decision regime context block stays a separate item.
-- Session notifications: one plain-text webhook POST per finished session
-  (Discord/Slack/generic incoming-webhook URL in `.env`), carrying the session
-  outcome: orders with statuses, the decision summary, or the skip reason.
-  No credentials, no holdings detail beyond what the Portfolio page already
-  shows. An unreachable webhook logs a warning and never delays or blocks the
-  loop; the notification is fire-and-forget with one short timeout.
+- Session notifications: the first slice shipped 2026-10-01 as browser
+  notifications (ROADMAP P2.6): an opt-in desktop Notification per finished
+  session, fired by the Trades page while it is open. The webhook variant
+  below remains open for users who want delivery without a browser tab: one
+  plain-text POST per finished session (Discord/Slack/generic incoming-webhook
+  URL), carrying orders with statuses, the decision summary, or the skip
+  reason. No credentials, no holdings detail beyond what the Portfolio page
+  already shows. An unreachable webhook must log a warning and never delay or
+  block the loop; fire-and-forget with one short timeout.
 
 **Acceptance.** A synthetic 20% drawdown produces exactly one exit with reason
 `stop_loss`, the haircut still applies, and a second trigger the same day is
@@ -784,6 +808,76 @@ make it safe to leave running unattended, which is the point of running
 sessions at all. P2.3's reconciliation sweep pairs naturally with it: an
 auto-exit must settle to its true fill state before the next rule check reads
 the position.
+
+### P2.5 In-app settings with OS-keychain secrets
+
+**Status: complete (2026-10-01).** The app used to be configurable only
+through `.env` (plus the setup wizard), which meant editing files and
+restarting, and keys sat in plaintext next to the code. Shipped as
+`app/settings_store.py` plus a sidebar `/settings` page:
+
+- `FIELD_GROUPS` is the single spec (44 fields, 9 secrets) behind the API
+  payload, validation, and the page form: names, labels, types, clamps,
+  choices, examples, and hints. Groups: LLM and per-role models, data
+  providers, analysis, risk and sizing, memory, Alpaca, autopilot. Excluded
+  on purpose: `DB_PATH` (a runtime DB switch is a footgun) and backtest-cache
+  variables (offline tooling).
+- Non-secret overrides live in a `user_settings` SQLite table; secrets go to
+  the OS credential vault via `keyring` (Windows Credential Manager, macOS
+  Keychain, Linux Secret Service) under the `BetterTradingAgents` service.
+  Precedence: keychain/DB override over `.env` default; Reset restores `.env`.
+- Values apply live: every module reads `settings.X` at call time and the
+  broker builds a fresh client per call, so applying an override is a
+  `setattr` on the settings object at startup or save time. No restart.
+- The API never returns a secret value: GET answers a `configured` flag and a
+  source chip (keychain / .env / not set); a blank field on save means
+  unchanged; an explicit clear checkbox deletes the stored secret.
+- A drive-by guard middleware rejects non-loopback `Host` headers (DNS
+  rebinding) and any request whose `Origin` names another site, so a malicious
+  page in the user's browser cannot drive the local API or the key-saving
+  endpoints. Without an OS keychain, secrets fall back to the local database
+  unencrypted, flagged in the UI and the startup log.
+- Offline coverage: `scripts/check_settings.py` (32 checks: masking, round-trip,
+  clamps, reset, fallback, guard).
+
+### P2.6 Browser notifications for finished autopilot sessions
+
+**Status: complete (2026-10-01).** The user picked browser notifications over
+a webhook for the first slice of P2.4's session-notifications item. The Trades
+page autopilot card gains an "Enable notifications" control: after the
+browser permission is granted, the existing `/api/automation` polling notices
+when a session reaches `completed` or `failed` with a `finished_at` newer than
+the last notified one and raises a `Notification` with a short summary
+(orders, decisions, or the error); a click focuses the tab. Dedupe state and
+the preference live in localStorage; enabling stamps what already finished so
+old sessions never replay; skipped sessions stay silent. Per-browser by
+design: it fires while the Trades page is open. The webhook delivery variant
+stays open under P2.4.
+
+### P2.7 Guided first-run onboarding
+
+**Problem.** A fresh clone runs in mock mode and the user has to discover the
+Settings page themselves; nothing tells them which of the four key types the
+workflow will actually miss (LLM required, Alpaca for paper trading, Finnhub
+and friends optional), and the autopilot's gate ladder is invisible until a
+session skips itself.
+
+**Build.** A first-run wizard built on P2.5's settings store and sidebar page:
+detect unconfigured providers from the settings snapshot, walk through key
+entry step by step with the setup wizard's live validation (a one-token LLM
+ping, an Alpaca account read), and end with a preflight checklist that mirrors
+the autopilot gate ladder (LLM configured, Alpaca keys present, kill switch
+state) so the user knows exactly what their first session will do. Keep it
+skippable: the banner the user dismisses must never return.
+
+**Acceptance.** With cleared keys the wizard lists exactly the missing
+providers; a wrong LLM key shows the provider's error, not a stack trace;
+completing it leaves the same state as an equivalent `.env` + keychain setup;
+offline checks fake the validation endpoints.
+
+**Why now.** The settings page carries the data model and the UI chrome; the
+wizard is mostly a guided walk over P2.5's spec, and it closes the last
+"read the README to configure" gap before P2.2 onboarding-to-deploy work.
 
 ## Explicitly deferred
 

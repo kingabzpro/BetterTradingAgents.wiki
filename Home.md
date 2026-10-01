@@ -1,4 +1,4 @@
-BetterTradingAgents is a real-time, multi-agent AI stock research and paper-trading app powered by CrewAI: an improved and streamlined version of the [TradingAgents](https://github.com/TauricResearch/TradingAgents) concept with a faster parallel workflow, live progress, explainable decisions, risk controls, and an Alpaca paper-trading portfolio.
+BetterTradingAgents is a real-time, multi-agent AI stock research and paper-trading app powered by CrewAI: an improved and streamlined version of the [TradingAgents](https://github.com/TauricResearch/TradingAgents) concept with a faster parallel workflow, live progress, explainable decisions, risk controls, scheduled paper-trading sessions (autopilot), and in-app settings with OS-keychain secret storage.
 
 This wiki holds the deep documentation. The [README](https://github.com/kingabzpro/BetterTradingAgents) stays short on purpose: install, run, and a tour of the app. Everything else lives here.
 
@@ -21,9 +21,10 @@ No LLM key? The complete workflow runs in clearly labeled rule-based mock mode o
 
 | Page | What it covers |
 |---|---|
-| [Configuration](Configuration) | Every environment variable, the setup wizard, recommended models, per-role model splits |
+| [Usage](Usage) | Screen-by-screen walkthrough: analysis, results, chat, discovery, paper trading, autopilot, notifications, settings |
+| [Configuration](Configuration) | The Settings page, every environment variable, the setup wizard, recommended models, per-role model splits |
 | [API](API) | REST endpoints, the full result schema, SSE events |
-| [Architecture](Architecture) | The pipeline, module layout, and how each subsystem works (forecast, sentiment, memory, risk gate, paper trading, discovery, cost estimate) |
+| [Architecture](Architecture) | The pipeline, module layout, and how each subsystem works (forecast, sentiment, memory, risk gate, paper trading, autopilot, settings and secrets, drive-by guard, notifications, discovery, cost estimate) |
 | [Backtesting](Backtesting) | Walk-forward replay, point-in-time rules, grading, baselines, holdout and paired experiments |
 | [Testing](Testing) | The offline check catalog and how to run each group |
 | [Roadmap](Roadmap) | The research-backed development plan and what has shipped |

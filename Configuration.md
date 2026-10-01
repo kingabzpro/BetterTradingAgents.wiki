@@ -2,7 +2,17 @@
 
 Run `uv run setup` to configure interactively, or copy [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example) to `.env` and override only what you need. Every setting is optional; without an LLM key, the app starts in mock mode. The groups below mirror the sections of `.env.example`, and the defaults live in `app/config.py`.
 
-Keys stay in `.env`, which is gitignored. Restart the app after changing environment variables.
+## The Settings page
+
+Everything on this page is also editable in the app: launch it and open **Settings** (the `/settings` page). How the two layers work:
+
+- `.env` values are the **defaults**; a value saved in the app becomes an **override** stored in the SQLite database and applies immediately (no restart).
+- API keys saved in the app never touch the database: they go to the OS credential vault via [keyring](https://pypi.org/project/keyring/) (Windows Credential Manager, macOS Keychain, Linux Secret Service) and override `.env` keys. The API never returns a secret value, only a "configured" flag and where the secret is stored.
+- **Reset to .env defaults** drops every override and deletes the keychain entries. Without an OS keychain (some headless Linux setups), secrets fall back to the local database unencrypted and the Settings page warns about it.
+- The sidebar dots show which sections are ready: green = configured, hollow = optional and unset, amber = a caveat (for example the Alpaca kill switch is off), red = missing (no LLM key).
+- Keychain keys do not travel with a copied project folder; re-enter them on a new machine.
+
+`.env` stays gitignored, and `uv run setup` remains the fastest first-run path.
 
 ## The setup wizard
 
@@ -96,6 +106,21 @@ base-url override exists.
 | `ALPACA_MAX_ORDER_USD` | `10000` | Per-order notional cap |
 | `ALPACA_MAX_ORDERS_PER_DAY` | `20` | Non-rejected submissions per UTC day |
 | `ALPACA_MAX_DECISION_AGE_HOURS` | `72` | Research older than this cannot be traded |
+
+## Autopilot sessions
+
+Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Full behavior in [Usage](Usage).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `AUTOMATION_ENABLED` | `0` | Seeds the persisted toggle on first boot |
+| `AUTOMATION_INTERVAL_MINUTES` | `240` | Minutes between sessions (minimum 15) |
+| `AUTOMATION_CANDIDATES` | `3` | Discovered candidates per session (the "I Am Feeling Lucky" screen) |
+| `AUTOMATION_MIN_CONFIDENCE` | `0.65` | BUYs need at least this final (risk-gated) confidence; SELLs always act |
+| `AUTOMATION_OUTLOOK` | `short_term` | Session outlook: `day_trade`, `short_term`, or `long_term` |
+| `AUTOMATION_DEPTH` | `medium` | Session depth: `fast`, `medium`, or `expert` |
+| `AUTOMATION_ALLOW_SELLS` | `1` | A SELL decision exits the held position |
+| `AUTOMATION_SESSION_TIMEOUT_MINUTES` | `40` | A session longer than this is cancelled and recorded as failed |
 
 ## Risk gate
 

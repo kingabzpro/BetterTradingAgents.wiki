@@ -45,7 +45,7 @@ The research, data-fetch, and debate stages run concurrently with `asyncio.gathe
 
 ```
 app/
-  main.py        FastAPI routes, SSE stream
+  main.py        FastAPI routes, SSE stream, settings API, drive-by guard
   cli.py         console entry points: uv run app / uv run test
   workflow.py    3-stage pipeline (research -> debate -> manager) + usage tracking
   chat.py        follow-up Q&A with the manager persona, grounded in a finished run
@@ -62,12 +62,22 @@ app/
   broker.py      Alpaca paper adapter: account/position reads, guarded
                  submissions, order lifecycle, performance. The paper account
                  IS the portfolio; there is no local ledger
+  automation.py  autopilot: scheduled paper-trading sessions; every order goes
+                 through broker.submit_order, so all manual-click guards apply
+  settings_store.py  user-editable settings: FIELD_GROUPS spec drives the API
+                 and page; non-secrets in a SQLite table, secrets in the OS
+                 keychain via keyring; values applied live with setattr
+  discovery.py   the I Am Feeling Lucky momentum screen
+  watchlist.py   saved tickers with decision-change baselines
 static/          vanilla HTML + ES-module JS + per-page CSS, no build step
   js/            one module per concern: app entry, run lifecycle, SSE events,
-                 rendering, chat, portfolio page; shared via native ES imports
-  css/           base.css (tokens, chrome, shared components) plus one sheet
-                 per page: analysis, history, portfolio, watchlist, compare
-                 (the paper trading view lives in portfolio.css/js)
+                 rendering, chat, portfolio and settings pages; shared via
+                 native ES imports (portfolio.js and settings.js are plain
+                 scripts like the pages they drive)
+  css/           base.css (tokens, chrome, shared components, nav) plus one
+                 sheet per page: analysis, history, portfolio, watchlist,
+                 compare, settings (the paper trading view lives in
+                 portfolio.css/js)
 scripts/         offline checks + the setup wizard (uv run test / uv run setup)
 backtests/       generated backtest reports, manifests, and the snapshot cache
 static/          app assets; README screenshots live in static/screenshots
@@ -127,6 +137,22 @@ positions, order lifecycle, per-order performance vs SPY, and a CSV download
 of the open positions); `/trading` redirects there. The former demo portfolio
 was removed: the paper account is the only holdings record, and the manager
 and risk gate read their context from it.
+
+## Autopilot sessions
+
+`app/automation.py` turns the app's own pipeline into a scheduled trader. Each session discovers candidates (the same screen behind "I Am Feeling Lucky"), adds every held ticker so SELL decisions can act, runs the full agent workflow as one ordinary run (owner "automation", visible in run history), then submits the trades it agrees with through `broker.submit_order`: the same guarded path a human click uses, so the kill switch, caps, decision-age check, and anti-short haircut still apply. BUYs need at least `AUTOMATION_MIN_CONFIDENCE` final confidence and are skipped for tickers already held (autopilot never adds to a position). The loop is a single asyncio task polling the DB toggle every 15 seconds; one hung session cannot wedge it because a session longer than `AUTOMATION_SESSION_TIMEOUT_MINUTES` is cancelled and recorded as failed. Sessions persist in an `automation_sessions` table (pruned to 200) with decisions, orders, and errors, and every finished session can raise a browser notification.
+
+## Settings store and secret handling
+
+`app/settings_store.py` is the single spec behind the settings page and API: `FIELD_GROUPS` names every editable setting with its label, type, clamp, choices, example, and secret flag. Non-secret overrides live in a `user_settings` SQLite table; secrets (LLM and per-role keys, Finnhub, Olostep, Nixtla, Alpaca) never touch the database: they go to the OS credential vault via keyring under the `BetterTradingAgents` service. Precedence per field: keychain/DB override over `.env` default; `.env` remains a valid fallback layer and `Reset` restores it. Values apply live: every module reads `settings.X` at call time and the broker builds a fresh client per call, so `setattr` on the settings object takes effect immediately, no restart. GET responses mask secrets (a configured flag plus which layer holds them); a blank field on save means unchanged; a missing OS keychain falls back to the local database unencrypted and both the UI and the startup log say so.
+
+## Local API hardening
+
+The server binds to `127.0.0.1` only, and a middleware on top closes the browser drive-by vectors that remain: a non-loopback `Host` header (DNS rebinding, where an attacker page makes its own domain resolve to 127.0.0.1) is rejected, and any request carrying an `Origin` header from a different site (cross-site POSTs always carry Origin) is rejected. Same-origin fetches, page navigation, and header-less curl are unaffected, and the offline check scripts present a loopback Host for exactly this reason.
+
+## Browser notifications
+
+The Trades page autopilot card offers an opt-in desktop notification. The page already polls `/api/automation` while a session runs; when a poll sees a session reach `completed` or `failed` with a `finished_at` newer than the last notified one (kept in localStorage), it raises a `Notification` with a short summary (orders, decisions, or the error) and a click focuses the tab. Skipped sessions stay silent, the enabling click stamps what has already finished so old sessions never replay, and the feature is per-browser by design: it fires while the Trades page is open. No notification content includes anything beyond what the Sessions table already shows.
 
 ## Discovery: I Am Feeling Lucky
 
