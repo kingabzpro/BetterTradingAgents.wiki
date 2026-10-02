@@ -25,7 +25,7 @@ From there: read the [Usage](Usage) walkthrough, make the calls yours in the per
 | Page | What it covers |
 |---|---|
 | [Providers](Providers) | Where to get every key, with sign-up links and what's optional |
-| [Usage](Usage) | Screen-by-screen walkthrough: analysis, results, chat, paper trading, autopilot, notifications |
+| [Usage](Usage) | Screen-by-screen walkthrough with screenshots: analysis, results, manager chat, watchlist, compare, history, paper trading, autopilot, notifications |
 | [Configuration](Configuration) | Every environment variable, recommended models, per-role model splits |
 | [API](API) | REST endpoints, the full result schema, SSE events |
 | [Architecture](Architecture) | How each subsystem works, module by module |
