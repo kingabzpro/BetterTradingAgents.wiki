@@ -9,8 +9,8 @@ One FastAPI process runs on your machine: it serves a vanilla HTML/CSS/JS fronte
 ```mermaid
 flowchart LR
     T["📈 Tickers<br/>up to five"] --> D["📡 Market data"]
-    D --> S["🔬 Five researchers in parallel<br/>technical · fundamental · news · sentiment · forecast"]
-    S --> B["⚔️ Bull vs bear debate"]
+    D --> S["🔬 Researchers in parallel<br/>market · technical · fundamental · news · sentiment · forecast"]
+    S --> B["⚔️ Bull vs bear debate<br/>+ judge at Max · skipped at Fast"]
     B --> PM["👔 Portfolio Manager"]
     TR["📜 Every call graded vs SPY"] -.-> PM
     PM --> RG["🛡️ Risk gate<br/>sizing · caps · forecast check"]
