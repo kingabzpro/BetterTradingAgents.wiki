@@ -23,8 +23,18 @@ What happens when you hit **Analyze Stocks**:
 
 1. **Run created.** The API validates the tickers, persists a run row, and spins a coordinator that fans out events. Every state change is persisted, so History reopens anything and a server restart settles interrupted runs honestly instead of leaving them running forever.
 2. **Market data gathered.** yfinance pulls six months of prices, Finnhub adds fundamentals and company news, Olostep runs the sentiment search, Nixtla supplies the 5-day forecast. Each has a built-in fallback, and the result card reports who answered and how fresh the data is.
-3. **Five researchers work in parallel.** Each analyst is a single LLM call over deterministic, precomputed indicator data, with one classified retry per failure: 429/5xx waits and retries, a rejected JSON mode drops to plain, a rejected stream drops streaming, and malformed output is retried once with the validation error fed back. One agent failing never kills a run: its slot says so, and downstream agents are told the input is missing.
-4. **Bull and bear debate.** Each side writes the strongest case, then answers the other's best points in a rebuttal round (depth Expert).
+3. **Researchers work in parallel.** Six analysts exist (market regime, technical, fundamental, news, sentiment, forecast), and each tier picks its roster: the market analyst reads the S&P 500, Nasdaq, VIX and the 10-year yield so every call knows the weather it trades in. Each analyst is a single LLM call over deterministic, precomputed indicator data, with one classified retry per failure: 429/5xx waits and retries, a rejected JSON mode drops to plain, a rejected stream drops streaming, and malformed output is retried once with the validation error fed back. One agent failing never kills a run: its slot says so, and downstream agents are told the input is missing.
+4. **Bull and bear debate (Pro and Max).** Each side writes the strongest case from the same research. At Max, a neutral judge then cross-examines both cases against the data and returns calibrated strengths plus a verdict naming what survived; it replaces the old self-scored rebuttal round. Fast skips the debate entirely and the manager weighs the research directly.
+
+## Depth tiers
+
+| Tier | Agents | Roster |
+|:---|:---:|---|
+| Fast | 3 | Technical + Forecast + Manager: price action and projection weighed directly, no debate, no news fetch |
+| Pro | 7 | Market + Technical + News + Forecast researchers, then Bull/Bear and the Manager |
+| Max | 10 | All six researchers, plus Bull/Bear, the Judge, and the Manager |
+
+Old "medium" and "expert" values normalize to Pro and Max everywhere, so saved runs and old links keep working. Old runs without the judge or market rows show them as "Not recorded".
 5. **The manager decides.** It weighs the debate, the current paper holdings, and the graded track record of past calls, and emits a pre-gate BUY/HOLD/SELL with confidence, suggested size, and change conditions.
 6. **The risk gate owns the money.** Deterministic code scales the position by volatility and caps it against per-ticker, invested, and cash limits; a forecast beyond the stock's own noise band downgrades the trade. Overrides render as "Manager: BUY -> Final: HOLD", never silently.
 7. **Execution, paper only.** A BUY/SELL can become a paper order through the explicit review step, then the guarded Alpaca paper path with idempotent order ids, per-order and daily caps, and freshness checks. Everything lands in the paper account, which is the single holdings record.

@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-01. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-02. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 ## Product rules
 
@@ -21,7 +21,10 @@ Where the project is and where it's going. Last updated: 2026-10-01. The guiding
 | P1.4 | Watchlist and decision-change workflow | Done (2026-09-25) |
 | P1.5 | Compare decisions with price context | Done (2026-09-25) |
 | P1.6 | Find, filter, print, and export research | Done (2026-09-27) |
-| P1.7 | Deterministic market-regime context | Next up |
+| P1.7 | Market-regime analyst (S&P 500, Nasdaq, VIX, 10-year yield) | Done (2026-10-02, shipped as an analyst instead of a deterministic block) |
+| P1.10 | Debate judge replaces the rebuttal round | Done (2026-10-02) |
+| P1.11 | Depth tiers rebalanced: Fast 3 / Pro 7 / Max 10, debate skipped at Fast | Done (2026-10-02) |
+| P1.12 | Analysis UI modernization: verdict pills, confidence bars, debate strength bar, collapsible sections | Done (2026-10-02) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 | P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
@@ -34,13 +37,9 @@ Where the project is and where it's going. Last updated: 2026-10-01. The guiding
 
 ## What shipped, in one breath
 
-Parallel research, bull/bear debate with rebuttals, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; watchlist, comparison, search, and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
+Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; watchlist, comparison, search, and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
 
 ## Next up
-
-### P1.7 Deterministic market-regime context
-
-A small deterministic block (SPY versus its 200-day average, volatility regime) attached to every decision so calls carry regime awareness without a new agent or LLM cost.
 
 ### P1.9 Accuracy report: past calls vs realized 21-day performance
 
@@ -67,8 +66,8 @@ Detect unconfigured providers from the settings snapshot, walk through key entry
 ## Explicitly deferred
 
 - Dropping the CrewAI layer (owner decision 2026-10-01: keep CrewAI). The measured case for the swap was that the eight agents are prompt-only calls over precomputed data, exercising no tools, delegation, or memory features, with a heavy dependency tree and a hidden second LLM call on malformed JSON. The call is to keep it: the agent abstraction, LiteLLM provider routing, and the shortest path to real tool use later are worth it, and "powered by CrewAI" is part of the project. If keeping: pin the CrewAI version so a major cannot break the pipeline, and revisit only if dependency weight or the hidden-retry behavior becomes a real problem.
-- More analyst personas: measure the five current researchers first (per-component attribution and cost awareness, arXiv 2603.27539).
-- More than two debate rounds: only ship if the paired holdout experiment wins.
+- More analyst personas: measure the six current researchers first (per-component attribution and cost awareness, arXiv 2603.27539).
+- More debate rounds beyond round one plus the judge: only ship if the paired holdout experiment wins.
 - Trader risk personalities: if ever explored, add personality as a paired-experiment dimension and let the holdout verdict decide.
 - Live chain-of-thought UI: the current optional token stream should stay off by default.
 - Real-money trading or unattended orders: outside this educational project's safety boundary.

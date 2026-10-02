@@ -1,7 +1,7 @@
 Screen-by-screen walkthrough of the app. New here? This is the whole first run:
 
 1. Add a ticker (or click a quick-add chip) and hit **Analyze Stocks**.
-2. Watch the five researchers, the bull/bear debate, and the manager light up.
+2. Watch the researchers light up (which ones depends on the depth tier), then the bull/bear debate and the judge at the deeper tiers.
 3. Expand the ticker card and read why it said what it said.
 4. Ask the manager a follow-up question in the chat.
 5. Optional: add your Alpaca paper keys on the Settings page and the calls become simulated orders.
@@ -12,7 +12,7 @@ Need a key first? [Providers](Providers) has the sign-up links. Now the details:
 
 ## Run your first analysis
 
-Open the app, add tickers such as `NVDA, AMD, META` (one at a time, paste several at once, or use the quick-add chips, up to 5), pick your outlook (**Day trading**, **Short term**, or **Long term**) and depth (**Fast** = technical + news + single debate round · **Medium** = all researchers · **Expert** = adds the bull/bear rebuttal round), then select **Analyze Stocks**. The outlook is sent to every agent, so they all weigh evidence for the horizon you actually trade; the depth trades thoroughness for speed.
+Open the app, add tickers such as `NVDA, AMD, META` (one at a time, paste several at once, or use the quick-add chips, up to 5), pick your outlook (**Day trading**, **Short term**, or **Long term**) and depth (**Fast** = 3 agents: technical + forecast + manager, no debate · **Pro** = 7 agents: market, technical, news and forecast researchers, then bull/bear and the manager · **Max** = 10 agents: all six researchers plus the debate judge), then select **Analyze Stocks**. The outlook is sent to every agent, so they all weigh evidence for the horizon you actually trade; the depth trades thoroughness for speed.
 
 Watch each agent move from waiting to running to complete, with a progress bar per ticker. If an agent fails, its slot says so and the manager still makes a call on the inputs that survived.
 
@@ -22,7 +22,7 @@ Watch each agent move from waiting to running to complete, with a progress bar p
 
 The summary row shows the final call with its evidence-strength label, current price, your horizon, data age (stale and cached states included), analyst coverage with a compact signal split such as `3 bullish / 1 neutral / 1 bearish`, the risk summary, and the estimated model cost of the run. When the deterministic risk gate overrides the manager, the call renders as `Manager: BUY -> Final: HOLD` with the exact flag that caused it.
 
-Expand any ticker to read the decision brief in one order: manager conclusion, the conditions that would change the call (`would_upgrade_if` / `would_downgrade_if`, labeled as conditions, not alerts), risk changes, the bull-versus-bear debate including rebuttals, analyst evidence, sources with links, and the track record of previous calls graded against SPY.
+Expand any ticker to read the decision brief in one order: manager conclusion, the conditions that would change the call (`would_upgrade_if` / `would_downgrade_if`, labeled as conditions, not alerts), risk changes, the bull-versus-bear debate including the judge's verdict (Max depth), analyst evidence, sources with links, and the track record of previous calls graded against SPY.
 
 ![Analysis results](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/results.png)
 

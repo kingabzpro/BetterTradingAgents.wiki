@@ -20,7 +20,7 @@ Every one of those pages walks you through creating an account first if you don'
 
 Two jobs, two tastes:
 
-**For fast agent work** (the five researchers and the debate), we recommend one of:
+**For fast agent work** (the researchers and the debate), we recommend one of:
 
 - OpenAI GPT-6 Luna (`gpt-6-luna`)
 - GLM-5.3-Flash (`glm-5.3-flash`)

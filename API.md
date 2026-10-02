@@ -60,8 +60,9 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 
 **Evidence**
 
-- `technical`, `fundamental`, `news`, `sentiment`, `forecast`: one `AgentResult` per researcher (signal, confidence, summary).
-- `bull`, `bear`, `bull_rebuttal`, `bear_rebuttal`: the debate transcript.
+- `market`, `technical`, `fundamental`, `news`, `sentiment`, `forecast`: one `AgentResult` per researcher (signal, confidence, summary); which ones ran depends on the depth tier.
+- `bull`, `bear`: the debate transcript (absent at Fast depth, which skips the debate).
+- `judge`: the debate judge's calibrated bull/bear strengths and verdict (Max depth only). Old runs may still carry the deprecated `bull_rebuttal`/`bear_rebuttal` fields.
 
 **Risk and cost**
 

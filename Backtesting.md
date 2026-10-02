@@ -24,7 +24,7 @@ BUY earns the window's return minus a round-trip cost, SELL scores zero by defau
 
 - **Baselines**: every report includes an all-HOLD baseline, per-ticker buy-and-hold, and a deterministic momentum baseline under the same costs.
 - **Holdout**: dates before the holdout date form the tune period and dates on or after it an untouched test period, each with its sample size, a 95% bootstrap interval for mean alpha, and a plain verdict that refuses to promote results on thin samples.
-- **Paired experiments**: two backtests that differ in exactly one dimension (depth, rebuttals, forecast, sentiment, model), sharing the same snapshot cache, dates, costs, and seed, reporting the paired alpha difference with its own interval. Tune debate depth here, not by eyeballing one report.
+- **Paired experiments**: two backtests that differ in exactly one dimension (depth, judge, forecast, sentiment, model), sharing the same snapshot cache, dates, costs, and seed, reporting the paired alpha difference with its own interval. Tune debate depth here, not by eyeballing one report.
 
 ## Reproducibility
 

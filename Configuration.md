@@ -89,7 +89,7 @@ All optional; each has a built-in fallback.
 | Variable | Default | Purpose |
 |---|---|---|
 | `MAX_TICKERS` | `5` | Maximum tickers accepted in one analysis |
-| `DEBATE_ROUNDS` | `2` | Bull/bear debate depth: `1` = single round, `2`+ adds one rebuttal exchange (capped at 3) |
+| `DEBATE_ROUNDS` | `2` | Debate gate: `2`+ enables the judge round at Max depth (single round below it; Fast runs no debate at all) |
 | `STREAM_REASONING` | `0` | Live reasoning stream: `1` streams agent tokens to the UI (off by default: the stream is mostly the final JSON and reads as noise) |
 
 ## Storage
