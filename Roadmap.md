@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-02. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-03. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 ## Product rules
 
@@ -18,13 +18,14 @@ Where the project is and where it's going. Last updated: 2026-10-02. The guiding
 | P1.1 | Historical confidence calibration | Done (2026-09-09) |
 | P1.2 | Honest experiment and backtest workflow | Done (2026-09-09) |
 | P1.3 | Portfolio-level concentration risk | Done (2026-09-23) |
-| P1.4 | Watchlist and decision-change workflow | Done (2026-09-25) |
-| P1.5 | Compare decisions with price context | Done (2026-09-25) |
+| P1.4 | Watchlist and decision-change workflow | Shipped (2026-09-25); removal planned in P1.13 |
+| P1.5 | Compare decisions with price context | Shipped (2026-09-25); removal planned in P1.13 |
 | P1.6 | Find, filter, print, and export research | Done (2026-09-27) |
 | P1.7 | Market-regime analyst (S&P 500, Nasdaq, VIX, 10-year yield) | Done (2026-10-02, shipped as an analyst instead of a deterministic block) |
 | P1.10 | Debate judge replaces the rebuttal round | Done (2026-10-02) |
 | P1.11 | Depth tiers rebalanced: Fast 3 / Pro 7 / Max 10, debate skipped at Fast | Done (2026-10-02) |
 | P1.12 | Analysis UI modernization: verdict pills, confidence bars, debate strength bar, collapsible sections | Done (2026-10-02) |
+| P1.13 | Remove Watchlist and Compare: no added user value | Planned (2026-10-03) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 | P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
@@ -40,6 +41,10 @@ Where the project is and where it's going. Last updated: 2026-10-02. The guiding
 Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; watchlist, comparison, search, and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
 
 ## Next up
+
+### P1.13 Remove Watchlist and Compare
+
+Owner decision (2026-10-03): Watchlist and Compare add no value to the core workflow. Remove both pages, their navigation links, result-card and History comparison actions, watchlist save actions, and supporting routes, storage, frontend assets, and checks that exist only for these features. Update the README and wiki to match the simplified app. Keep analysis, manager chat, History, and research exports as the core research workflow. This is planned removal; both features are still available until the change ships.
 
 ### P1.9 Accuracy report: past calls vs realized 21-day performance
 
