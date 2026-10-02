@@ -26,6 +26,7 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P1.11 | Depth tiers rebalanced: Fast 3 / Pro 7 / Max 10, debate skipped at Fast | Done (2026-10-02) |
 | P1.12 | Analysis UI modernization: verdict pills, confidence bars, debate strength bar, collapsible sections | Done (2026-10-02) |
 | P1.13 | Remove Watchlist and Compare: no added user value | Planned (2026-10-03) |
+| P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 | P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
@@ -50,6 +51,11 @@ Owner decision (2026-10-03): Watchlist and Compare add no value to the core work
 
 The grading already exists in the database (every call is matured 21 days later on realized return and alpha vs SPY) and offline in the benchmark scorecard, but the app never shows it. Build an in-app **Accuracy** view: one row per matured decision with ticker, date, call, confidence, entry price, the stock's realized 21-day return, SPY's return over the same window, alpha, and a verdict (right, wrong, or neutral, using the same plus/minus thresholds as the grading rules). Aggregates on top: hit rate per decision type, mean alpha, and a pending count for calls still inside their window. Reuse the existing grading pipeline instead of new math, and keep the honest small-sample labeling ("n=10" reads as a curiosity, not a stat). This is the answer to the question every user asks on day two: "so how accurate is it, actually?"
 
+### P1.14 TradingView analysis (future)
+
+Explore adding TradingView technical analysis to each ticker's research: indicator summaries, timeframe-specific signals, and chart context, with the source, timestamp, and timeframe visible beside the evidence. Feed supported signals into the existing technical analyst and manager brief, and show agreement or disagreement with the app's own analysis.
+
+First verify supported integration options, data availability, licensing, and access requirements; select the smallest viable integration after that review. Keep it optional, retain the current technical analysis when unavailable, and evaluate whether it improves graded outcomes before expanding it. This is a future research item, not an implemented integration.
 ### P2.2 Deployment and operational hardening
 
 The shared-deployment gate: migrations with tested rollback, owner isolation, backups, and operational metrics. Nothing ships shared before this is done.
