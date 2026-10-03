@@ -14,11 +14,6 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 | `GET` | `/api/runs/{run_id}/events` | Stream live progress over SSE |
 | `POST` | `/api/runs/{run_id}/cancel` | Cancel a running analysis, keeping finished ticker results (repeated requests are harmless) |
 | `POST` | `/api/runs/{run_id}/chat` | Ask the portfolio manager follow-up questions about one ticker of a run |
-| `GET` | `/api/watchlist` | List watched tickers with baseline vs current calls and change status |
-| `POST` | `/api/watchlist` | Watch a ticker, optionally snapshotting the baseline call from a saved run |
-| `PATCH` | `/api/watchlist/{item_id}` | Update a watched ticker's note, outlook, or depth |
-| `DELETE` | `/api/watchlist/{item_id}` | Remove one watched ticker |
-| `DELETE` | `/api/watchlist` | Clear the current browser's watchlist |
 | `GET` | `/api/broker/status` | Alpaca paper connection state (`configured`, `enabled`, caps); never carries credentials |
 | `GET` | `/api/broker/account` | Mapped paper account snapshot (equity, cash, buying power, status); 503 with a setup hint when unconfigured. The paper account IS the portfolio: the manager and risk gate read their holdings from it |
 | `GET` | `/api/broker/positions` | Open paper positions with live P&L |
@@ -98,7 +93,3 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 ## Chat
 
 `POST /api/runs/{run_id}/chat` takes `{ticker, messages}` (up to 20 turns, 2,000 chars each) and returns `{ticker, answer, mock_mode}`. The manager persona answers grounded in that run's research; failed tickers return 409, missing runs 404, and oversized history 422.
-
-## Watchlist
-
-`GET /api/watchlist` returns one item per watched ticker with `last_call` (the baseline being tracked), `current_call` (the newest completed reanalysis, if any), and `change_status`: `not_reanalyzed` (no newer completed run), `no_change` (same decision and evidence bucket), or `changed`. `price_move_pct` compares the baseline price to a live quote and stays `null` when no quote is available, never a fake zero. `POST /api/watchlist` with a `run_id` snapshots the baseline from that run's result; re-adding a ticker keeps the existing baseline.

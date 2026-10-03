@@ -22,7 +22,7 @@ Watch each agent move from waiting to running to complete, with a progress bar p
 
 The summary row shows the final call with its evidence-strength label, current price, your horizon, data age (stale and cached states included), analyst coverage with a compact signal split such as `3 bullish / 1 neutral / 1 bearish`, the risk summary, and the estimated model cost of the run. When the deterministic risk gate overrides the manager, the call renders as `Manager: BUY -> Final: HOLD` with the exact flag that caused it.
 
-Expand any ticker to read the decision brief in one order: manager conclusion, the conditions that would change the call (`would_upgrade_if` / `would_downgrade_if`, labeled as conditions, not alerts), risk changes, the bull-versus-bear debate including the judge's verdict (Max depth), analyst evidence, sources with links, and the track record of previous calls graded against SPY.
+Expand any ticker to read the decision brief in one order: manager conclusion, the conditions that would change the call (`would_upgrade_if` / `would_downgrade_if`, labeled as conditions, not alerts), risk changes, the bull-versus-bear debate including the judge's verdict (Max depth), analyst evidence, sources with links, and the track record of previous calls graded against SPY. A repeat analysis of a ticker you researched before leads with a **What changed** summary: the deterministic differences against the previous call, newest last.
 
 ![Analysis results](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/results.png)
 
@@ -38,24 +38,6 @@ Type your follow-up question and select **Send** to continue the conversation ab
 ## I Am Feeling Lucky discovery
 
 Select **I Am Feeling Lucky** when you want the app to find research candidates automatically. The backend screens U.S.-listed companies (market cap between $1B and $50B, at least $100M trailing revenue with 10% growth, and over 500,000 average daily shares traded), then ranks them with a momentum score grounded in the published literature: 3-6 month formation momentum that skips the most recent month, path smoothness, 52-week-high proximity, and volatility scaling. Your chosen outlook adjusts the formation weights; the top five candidates go straight into the ticker input and through the normal workflow. The screen is cached for an hour, and the ranking is a research starting point, not a promise.
-
-## Watchlist
-
-Use **Save to watchlist** on a finished result to track that call as a baseline, or open **Watchlist**, enter a ticker and an optional note, and select **Watch**. Each card shows the last and current calls, price movement since the baseline, data age, and a link to the run. Decision and confidence changes are flagged when a comparable new analysis becomes available.
-
-Select tickers and choose **Analyze selected**, or use **Analyze all** for a list of up to five tickers. Each run accepts at most five tickers; for a longer list, select a smaller group. **Refresh** recomputes changes from saved analyses and current prices. The watchlist refreshes manually and does not schedule analyses.
-
-
-![Watchlist with saved tickers, analysis selection, and call tracking](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/watchlist.png)
-
-## Compare decisions
-
-Select **Compare** on a finished result or beside a ticker in **History**. On the Compare page, choose a saved **Run** and **Ticker**, then select **Add to compare** to place up to three decisions side by side. Compare different tickers, or the same ticker across runs to see how its call evolved.
-
-Aligned rows show the run date, outlook and depth, final call, manager call before the risk gate, evidence strength, and price context. For repeated calls on the same ticker, **What changed** summarizes deterministic differences between runs. Use the arrow buttons to reorder columns, **Remove** to drop one, or **Clear** to start again. The selection is stored in the page URL, so copying the address preserves the chosen columns for anyone with access to those runs on the same app instance.
-
-
-![Three stock decisions compared side by side](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/compare.png)
 
 ## Portfolio: your Alpaca paper account
 
@@ -94,9 +76,9 @@ The Settings page edits every configuration value in the app, grouped into Conne
 Every analysis is saved and listed newest-first on the **History** page, scoped to an anonymous ID in your browser. A direct `?run=<id>` link reopens a specific result even after a server restart. A running analysis can be cancelled from the live view (finished tickers are kept), and the History page can rerun any finished run with its original tickers, outlook, and depth.
 
 
-Each run card shows its status, ticker decisions, elapsed time, result count, outlook, depth, and model cost. Use **View run** to reopen the research, **Rerun** to repeat it, **Compare** beside a ticker to inspect its decision alongside another call, or **Download JSON** to export that run.
+Each run card shows its status, ticker decisions, elapsed time, result count, outlook, depth, and model cost. Use **View run** to reopen the research, **Rerun** to repeat it, or **Download JSON** to export that run.
 
-![Run history with decisions, rerun, comparison, and JSON export actions](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/history.png)
+![Run history with decisions, rerun, and JSON export actions](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/history.png)
 
 ## Data honesty
 

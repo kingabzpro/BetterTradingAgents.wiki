@@ -27,8 +27,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_setup_wizard.py` | The setup wizard: preset, mock, and merge paths; key never leaks into output |
 | `check_llm_reliability.py` | Per-role LLMs, failure classification, retry paths |
 | `check_analysis_cache.py` | The one-hour analysis cache |
-| `check_watchlist.py` | Watchlist baseline vs newest call: change detection, owner isolation, API |
-| `check_compare.py` | Decision comparison: shared rows, deterministic diff, shareable URL |
+| `check_changes.py` | The What-changed diff engine: deterministic lines, attach, previous-call lookup; price-history endpoint |
 | `check_search_export.py` | Runs/portfolio filtering, print brief, JSON and CSV exports |
 | `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |
