@@ -37,7 +37,7 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P2.6 | Browser notifications for finished sessions | Done (2026-10-01) |
 | P2.7 | Guided first-run onboarding | Planned |
 | P2.8 | Concurrency and run-lifecycle hardening | Planned (2026-10-03 audit) |
-| P2.9 | Decision-truth and grading fixes | Planned (2026-10-03 audit) |
+| P2.9 | Decision-truth and grading fixes | Done (2026-10-03) |
 | P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
 | P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
@@ -76,9 +76,9 @@ Detect unconfigured providers from the settings snapshot, walk through key entry
 
 The 2026-10-03 code audit found two check-then-act races on the order path and a few failure modes that only show up under load. One pass: give autopilot sessions a real lock (the "already running" flag is set after three network calls, so two sessions can trade at once), serialize the submit_order guard checks (the open-order dedupe and the daily cap both read-then-act, so concurrent orders slip past), re-check positions before each BUY, give every run an execution deadline so one hung provider call cannot leave runs "running" forever or wedge later runs through the shared in-flight map, snapshot the SSE replay list so mid-run events stop double-delivering, and drop finished runs from memory once they are persisted. While in automation: wrap the corrupt-row JSON load in the listing and move session writes off the event loop.
 
-### P2.9 Decision-truth and grading fixes
+### P2.9 Decision-truth and grading fixes (done 2026-10-03)
 
-Same audit, the honesty layer. Decisions with 1-2 day horizons can never mature (weekend windows leave no trading close to grade, so they silently vanish from calibration), manager parse failures get recorded as real HOLDs that then pollute the track record and past-decision evidence, and the fallback decision parser reads "DO NOT BUY" as BUY. One pass: fix the grading window to first-close-on-or-after, skip recording when the manager failed, match decisions exactly, share one entry/exit convention between memory and backtest grading (they disagree today), generate the success-event text from the configured horizon instead of freezing it at import time, invert the sell-side alpha sign in order performance, bound StockAnalysis.confidence to 0-1 (autopilot compares it), narrow the migration excepts to "duplicate column", and put the risk settings into the analysis cache key so a changed position size stops serving stale results.
+Shipped as one pass. One grading convention everywhere: entry is the last close on/before the decision date, exit the first close on/after the horizon target (weekend and holiday targets walk forward to the next close, so 1-2 day horizons mature instead of silently vanishing), with the close helpers owned by app/memory.py and imported by the backtest harness so live and replay grading cannot drift. Manager decisions must parse exactly (BUY/HOLD/SELL; "DO NOT BUY" is a parse failure), and failed parses are never recorded, so phantom HOLDs stop polluting the track record. The success-event text is built from the configured horizon at call time; StockAnalysis.confidence is bounded to 0-1; order performance inverts the alpha sign for SELL exits; the decisions migration swallows only duplicate-column errors; and the analysis cache key includes the risk settings so a changed position size stops serving stale results. Verified by all 24 offline check groups and the browser smoke; opening the Accuracy page back-fills previously ungradeable calls.
 
 ### P2.10 Performance pass (after P1.13)
 
