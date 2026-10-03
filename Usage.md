@@ -82,7 +82,7 @@ Each run card shows its status, ticker decisions, elapsed time, result count, ou
 
 ## Experimental features
 
-Retired UIs live behind an opt-in on the Settings page. Turn on **Enable experimentation** and an **Experimentation** tab appears with one toggle each for the **Accuracy** page, **Compare**, and the **Watchlist**; a feature is served only when its own toggle is on too, its nav link appears on every page, and turning it off makes the page 404 again. The toggles apply live, no restart. The accuracy report also always exists as a script: `uv run python scripts/accuracy.py`.
+Retired UIs live behind an opt-in on the Settings page. In the **Analysis** section, turn on **Enable experimentation** and save: an **Experimentation** tab appears with one toggle each for the **Accuracy** page, **Compare**, and the **Watchlist**; a feature is served only when its own toggle is on too, its nav link appears on every page, and turning it off makes the page 404 again. The toggles apply live, no restart. The accuracy report also always exists as a script: `uv run python scripts/accuracy.py`.
 
 ## Data honesty
 
