@@ -36,6 +36,11 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P2.5 | In-app settings with OS-keychain secrets | Done (2026-10-01) |
 | P2.6 | Browser notifications for finished sessions | Done (2026-10-01) |
 | P2.7 | Guided first-run onboarding | Planned |
+| P2.8 | Concurrency and run-lifecycle hardening | Planned (2026-10-03 audit) |
+| P2.9 | Decision-truth and grading fixes | Planned (2026-10-03 audit) |
+| P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
+| P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
+| P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 
 ## What shipped, in one breath
 
@@ -74,6 +79,26 @@ A startup and interval reconciliation sweep by client order id, a bulk drift che
 
 Detect unconfigured providers from the settings snapshot, walk through key entry with live validation (a one-token LLM ping, an Alpaca account read), and end with a preflight checklist mirroring the autopilot gate ladder. Skippable, and built entirely on the P2.5 settings store.
 
+### P2.8 Concurrency and run-lifecycle hardening
+
+The 2026-10-03 code audit found two check-then-act races on the order path and a few failure modes that only show up under load. One pass: give autopilot sessions a real lock (the "already running" flag is set after three network calls, so two sessions can trade at once), serialize the submit_order guard checks (the open-order dedupe and the daily cap both read-then-act, so concurrent orders slip past), re-check positions before each BUY, give every run an execution deadline so one hung provider call cannot leave runs "running" forever or wedge later runs through the shared in-flight map, snapshot the SSE replay list so mid-run events stop double-delivering, and drop finished runs from memory once they are persisted. While in automation: wrap the corrupt-row JSON load in the listing and move session writes off the event loop.
+
+### P2.9 Decision-truth and grading fixes
+
+Same audit, the honesty layer. Decisions with 1-2 day horizons can never mature (weekend windows leave no trading close to grade, so they silently vanish from calibration), manager parse failures get recorded as real HOLDs that then pollute the track record and past-decision evidence, and the fallback decision parser reads "DO NOT BUY" as BUY. One pass: fix the grading window to first-close-on-or-after, skip recording when the manager failed, match decisions exactly, share one entry/exit convention between memory and backtest grading (they disagree today), generate the success-event text from the configured horizon instead of freezing it at import time, invert the sell-side alpha sign in order performance, bound StockAnalysis.confidence to 0-1 (autopilot compares it), narrow the migration excepts to "duplicate column", and put the risk settings into the analysis cache key so a changed position size stops serving stale results.
+
+### P2.10 Performance pass (after P1.13)
+
+History and watchlist reads fully decode every saved run's results JSON through Pydantic on every call, and the market-regime context is downloaded four times per ticker per run with no cache. One pass: decode only the summary fields the listing needs (decision, error, cost, tokens) instead of validating whole StockAnalysis models, one shared "newest analysis for ticker" query with early exit for the previous-call lookups, TTL caches for index downloads and close series (SPY fetched once per run, not per ticker), a stable analysis cache key with eviction on insert, WAL mode plus busy_timeout on every SQLite connection (concurrent writes currently drop decision rows silently), one shared httpx client instead of a fresh one per provider call, and deferred yfinance/alpaca imports for faster startup. Skip everything under the Watchlist and Compare pages: P1.13 removes them.
+
+### P2.11 Local-safety hardening (first slice of P2.2)
+
+Do this before the app is ever anything but localhost. Require a loopback socket peer in the local-only guard (the Host-header check is spoofable by any non-browser client), validate llm_base_url as https or loopback (today any string is accepted and the API key follows it to that host), add the manager's "treat dossier text as evidence, not instructions" fence to the news, sentiment, bull, bear, and judge prompts (scraped article text currently reaches decision prompts unfenced), and enforce X-Client-ID ownership on run detail, chat, and cancel.
+
+### P2.12 Simplify pass (after P1.13)
+
+About 400 lines of dead and duplicated code from the same audit: dead rebuttal branches in bull and bear (the judge replaced the round), the redundant revalidate_assets middleware, manager.to_result with zero callers, unread constants (DISPLAY in all ten agent modules, EQUITY_PERIODS, models.Signal, the stale AGENTS_BY_DEPTH counts), the byte-identical to_result across the six analysts, the six copies of the sqlite _connect helper, hand-rolled correlation and OLS that the statistics module ships, and page bundles that re-implement util.js helpers instead of importing them. Skip code that P1.13 deletes.
+
 ## Explicitly deferred
 
 - Dropping the CrewAI layer (owner decision 2026-10-01: keep CrewAI). The measured case for the swap was that the eight agents are prompt-only calls over precomputed data, exercising no tools, delegation, or memory features, with a heavy dependency tree and a hidden second LLM call on malformed JSON. The call is to keep it: the agent abstraction, LiteLLM provider routing, and the shortest path to real tool use later are worth it, and "powered by CrewAI" is part of the project. If keeping: pin the CrewAI version so a major cannot break the pipeline, and revisit only if dependency weight or the hidden-retry behavior becomes a real problem.
@@ -92,7 +117,7 @@ Detect unconfigured providers from the settings snapshot, walk through key entry
 |---|---|
 | Trustworthy research | P0 complete; freshness, coverage, cancellation, keyboard, and mobile checks pass |
 | Evidence-based logic | P1.1 and P1.2 complete; a holdout report with baselines and sample sizes exists |
-| Paper execution | P1.3, P2.1, and P2.3 complete; duplicate, partial-fill, rejection, cancel, and sync tests pass |
+| Paper execution | P1.3, P2.1, P2.3, and P2.8 complete; duplicate, partial-fill, rejection, cancel, sync, and concurrent-order tests pass |
 | Shared deployment | P2.2 complete; owner isolation and migration rollback are tested |
 
 ## Research anchors
