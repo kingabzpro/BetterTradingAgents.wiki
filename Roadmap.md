@@ -42,6 +42,7 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
+| P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Planned (2026-10-03) |
 
 ## What shipped, in one breath
 
@@ -95,6 +96,10 @@ About 400 lines of dead and duplicated code from the same audit: dead rebuttal b
 ### P2.13 Drawdown brake memory: equity high-water mark
 
 The drawdown brake shipped 2026-10-03 (with the position-count cap), but it can only see the unrealized loss on open positions: once a SELL settles, that loss drops out of the P&L the gate reads, so an account that took its drawdown through closed losers looks healthy and BUYs freely, exactly the state a brake exists to stop. Persist a local equity high-water mark, snapshotted best-effort whenever the paper account is fetched, and compare current equity against it in the gate; a deposit or withdrawal resets the mark with a note. Alpaca's own fields cannot source this (`realized_pl` is today-only, `last_equity` is yesterday's close), so the local mark is the only honest reference.
+
+### P2.14 Run speed: overlap the data phase, budget provider timeouts, time every agent
+
+Diagnosis (2026-10-03): the pre-agent data phase reached 245 seconds. Three provider calls sit on the critical path serially although none depends on the others: the TimeGPT forecast waits for the whole stock-data gather to finish although it only needs the price history; the Olostep news fallback (45s timeout plus two article scrapes) runs after the gather whenever Finnhub has no news, which is the norm for the small caps discovery picks; and Olostep social carries a 45s timeout inside the gather. yfinance's profile call has no timeout at all and slows to tens of seconds under rate limiting, the market-regime indices download once per ticker instead of once per run, and none of this data is cached between runs. One pass: start TimeGPT and the Olostep fallback concurrently with the gather, cut Olostep timeouts to 15-20 seconds (news degrades gracefully), give yfinance a hard timeout, fetch the indices once per run, and add the short TTL caches shared with P2.10 (prices, news, social, indices, SPY). On top, per-agent time: record the wall time of every stage (data fetch as its own stage, each researcher, debate, judge, manager) on each run, surface it beside the run's cost estimate, and flag any stage that blows its budget in the log so "which agent is slow" is one glance instead of archaeology. The goal is per-agent time and overall speed without changing a single decision: pure scheduling, timeouts, and caching; providers that fail still degrade exactly as gracefully as today.
 
 ## Explicitly deferred
 
