@@ -67,7 +67,7 @@ The paper account **is** the portfolio. Its cash, equity, open positions, and ev
 
 Connect a free Alpaca **paper** account and it becomes the primary portfolio. Add the paper keys on the Settings page (or `ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`, and `ALPACA_TRADING_ENABLED=1` in `.env`). Three things change:
 
-- Every non-error **BUY** result card offers a **Paper order** review step: symbol, side, notional prefilled from the risk gate's suggested size, buying power, and exposure after. Placement requires an explicit "I reviewed this order" checkbox; nothing ever auto-submits.
+- Every non-error **BUY** result card offers a **Paper order** review step: symbol, side, notional prefilled from the risk gate's suggested size, buying power, and exposure after. Placement requires an explicit "I reviewed this order" checkbox; nothing ever auto-submits. A run only ever recommends (the call and the suggested size are on the card), and automatic buying is the autopilot's job below.
 - The **Trades** page becomes the paper cockpit: equity, cash, buying power, an equity curve, open positions, the orders this app placed with cancel actions, and per-order return since fill with alpha vs SPY.
 - Without keys the page shows exactly what to set; there is no separate demo book, the paper account is the single record of holdings.
 

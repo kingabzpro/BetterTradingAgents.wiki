@@ -13,7 +13,9 @@ flowchart LR
     S --> B["⚔️ Bull vs bear debate<br/>+ judge at Max · skipped at Fast"]
     B --> PM["👔 Portfolio Manager"]
     TR["📜 Every call graded vs SPY"] -.-> PM
-    PM --> RG["🛡️ Risk gate<br/>sizing · caps · forecast check"]
+    PA["🏦 Paper account"] -.-> PM
+    PM --> RG["🛡️ Risk gate<br/>sizing · caps vs paper equity · forecast check"]
+    PA -.-> RG
     RG --> OUT["✅ BUY · HOLD · SELL"]
     OUT --> C["💬 Manager chat"]
     OUT --> O["🧾 Paper order"]
@@ -36,7 +38,7 @@ What happens when you hit **Analyze Stocks**:
 
 Old "medium" and "expert" values normalize to Pro and Max everywhere, so saved runs and old links keep working. Old runs without the judge or market rows show them as "Not recorded".
 5. **The manager decides.** It weighs the debate, the current paper holdings, and the graded track record of past calls, and emits a pre-gate BUY/HOLD/SELL with confidence, suggested size, and change conditions.
-6. **The risk gate owns the money.** Deterministic code scales the position by volatility and caps it against per-ticker, invested, and cash limits; a forecast beyond the stock's own noise band downgrades the trade. Overrides render as "Manager: BUY -> Final: HOLD", never silently.
+6. **The risk gate owns the money.** Deterministic code scales the position by volatility and caps it against the paper account's per-ticker, invested, and cash limits; a forecast beyond the stock's own noise band downgrades the trade. Overrides render as "Manager: BUY -> Final: HOLD", never silently.
 7. **Execution, paper only.** A BUY/SELL can become a paper order through the explicit review step, then the guarded Alpaca paper path with idempotent order ids, per-order and daily caps, and freshness checks. Everything lands in the paper account, which is the single holdings record.
 8. **Live and durable.** SSE streams every agent state to the run view, completed runs are saved to SQLite with per-ticker chat available, and the per-run cost estimate is computed from real token usage.
 
@@ -70,7 +72,7 @@ Every completed run records its call plus calibration provenance. Past decisions
 
 ## Risk gate
 
-Deterministic code owns money and limits; LLMs summarize evidence. Every BUY is sized by volatility, then capped by max-position, max-invested, and min-cash fractions; a forecast beyond the stock's own plus-or-minus one sigma noise band downgrades the trade. Downgrades are flagged with the exact reason.
+Deterministic code owns money and limits; LLMs summarize evidence. Every BUY is sized by volatility, then capped by max-position, max-invested, and min-cash fractions; a forecast beyond the stock's own plus-or-minus one sigma noise band downgrades the trade. Downgrades are flagged with the exact reason. The caps read the Alpaca paper account (cash, equity, open positions), so a BUY is checked against what you actually hold; when the broker cannot be reached, the BUY still surfaces but carries an `exposure caps skipped: portfolio unavailable` flag instead of a fake pass.
 
 ## Discovery: I Am Feeling Lucky
 
