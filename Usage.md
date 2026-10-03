@@ -80,14 +80,6 @@ Each run card shows its status, ticker decisions, elapsed time, result count, ou
 
 ![Run history with decisions, rerun, and JSON export actions](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/history.png)
 
-## Accuracy
-
-The **Accuracy** page answers the day-two question: how accurate is this thing, actually? Every recorded call is graded once its window closes: what the stock returned, what SPY returned over the same days, the alpha between them, and a right/wrong/neutral verdict by the same rule the reflections use (hover a verdict pill for its one-line lesson). A repeated analysis of the same call on the same day counts once, so re-runs cannot multiply one outcome, and a call whose window closed while the ticker was never analyzed again is graded right on page load.
-
-Aggregates above the table show the hit rate per decision type over decisive calls only, HOLD cards read as slides avoided / gains missed, and every n is labeled: below 10 graded calls the page says so, because n=3 is a curiosity, not a statistic. Below the aggregates, a per-signal line compares what following every call with $10,000 would have returned against always-buy and SPY over the same windows, and sidestepped double-digit slides get their own callout. A how-grading-works explainer sits above the table.
-
-![Accuracy page with graded calls and per-decision aggregates](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/accuracy.png)
-
 ## Data honesty
 
 Forecasts are supporting evidence, never targets: each one is assessed against the ±1σ five-day move implied by the stock's own volatility, and the forecast card says so. Social sentiment with fewer than three posts reads as neutral with low confidence, never as a signal. Cached results keep their original timestamp and are labeled as cached. Every result card shows an estimated model cost at provider list prices, with `cost unknown` when a model has no known price.

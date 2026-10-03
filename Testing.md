@@ -28,7 +28,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_llm_reliability.py` | Per-role LLMs, failure classification, retry paths |
 | `check_analysis_cache.py` | The one-hour analysis cache |
 | `check_changes.py` | The What-changed diff engine: deterministic lines, attach, previous-call lookup; price-history endpoint |
-| `check_accuracy.py` | The Accuracy report: verdict rule, grading, aggregates, pending counts, outcome persistence, API |
+| `check_accuracy.py` | The accuracy report engine: verdict rule, grading, aggregates, pending counts, outcome persistence, script rendering |
 | `check_search_export.py` | Runs/portfolio filtering, print brief, JSON and CSV exports |
 | `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |

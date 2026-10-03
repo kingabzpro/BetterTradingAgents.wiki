@@ -28,7 +28,7 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P1.13 | Remove Watchlist and Compare: no added user value | Done (2026-10-03) |
 | P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
-| P1.9 | Accuracy report: past calls vs realized 21-day performance | Done (2026-10-03) |
+| P1.9 | Accuracy report: past calls vs realized 21-day performance | Done (2026-10-03; in-app page retired the same day, `scripts/accuracy.py` is the report) |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Planned |
 | P2.3 | Broker sync and failure hardening | Planned |
@@ -78,7 +78,7 @@ The 2026-10-03 code audit found two check-then-act races on the order path and a
 
 ### P2.9 Decision-truth and grading fixes (done 2026-10-03)
 
-Shipped as one pass. One grading convention everywhere: entry is the last close on/before the decision date, exit the first close on/after the horizon target (weekend and holiday targets walk forward to the next close, so 1-2 day horizons mature instead of silently vanishing), with the close helpers owned by app/memory.py and imported by the backtest harness so live and replay grading cannot drift. Manager decisions must parse exactly (BUY/HOLD/SELL; "DO NOT BUY" is a parse failure), and failed parses are never recorded, so phantom HOLDs stop polluting the track record. The success-event text is built from the configured horizon at call time; StockAnalysis.confidence is bounded to 0-1; order performance inverts the alpha sign for SELL exits; the decisions migration swallows only duplicate-column errors; and the analysis cache key includes the risk settings so a changed position size stops serving stale results. Verified by all 24 offline check groups and the browser smoke; opening the Accuracy page back-fills previously ungradeable calls.
+Shipped as one pass. One grading convention everywhere: entry is the last close on/before the decision date, exit the first close on/after the horizon target (weekend and holiday targets walk forward to the next close, so 1-2 day horizons mature instead of silently vanishing), with the close helpers owned by app/memory.py and imported by the backtest harness so live and replay grading cannot drift. Manager decisions must parse exactly (BUY/HOLD/SELL; "DO NOT BUY" is a parse failure), and failed parses are never recorded, so phantom HOLDs stop polluting the track record. The success-event text is built from the configured horizon at call time; StockAnalysis.confidence is bounded to 0-1; order performance inverts the alpha sign for SELL exits; the decisions migration swallows only duplicate-column errors; and the analysis cache key includes the risk settings so a changed position size stops serving stale results. Verified by all 24 offline check groups and the browser smoke; running `uv run python scripts/accuracy.py` back-fills previously ungradeable calls.
 
 ### P2.10 Performance pass (after P1.13)
 
