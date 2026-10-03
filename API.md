@@ -14,6 +14,7 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 | `GET` | `/api/runs/{run_id}/events` | Stream live progress over SSE |
 | `POST` | `/api/runs/{run_id}/cancel` | Cancel a running analysis, keeping finished ticker results (repeated requests are harmless) |
 | `POST` | `/api/runs/{run_id}/chat` | Ask the portfolio manager follow-up questions about one ticker of a run |
+| `GET` | `/api/accuracy` | Every matured call graded (realized return, SPY, alpha, verdict) with per-decision aggregates and a pending count |
 | `GET` | `/api/broker/status` | Alpaca paper connection state (`configured`, `enabled`, caps); never carries credentials |
 | `GET` | `/api/broker/account` | Mapped paper account snapshot (equity, cash, buying power, status); 503 with a setup hint when unconfigured. The paper account IS the portfolio: the manager and risk gate read their holdings from it |
 | `GET` | `/api/broker/positions` | Open paper positions with live P&L |
@@ -93,3 +94,7 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 ## Chat
 
 `POST /api/runs/{run_id}/chat` takes `{ticker, messages}` (up to 20 turns, 2,000 chars each) and returns `{ticker, answer, mock_mode}`. The manager persona answers grounded in that run's research; failed tickers return 409, missing runs 404, and oversized history 422.
+
+## Accuracy
+
+`GET /api/accuracy` returns `{horizon_days, graded, pending, rows, by_decision}` (ROADMAP P1.9). Each row is one matured decision: ticker, date, decision, confidence, entry price, realized return, SPY return over the same window, alpha, window days, and a verdict (`right` / `wrong` / `neutral`) from the same rule as the reflections and the benchmark scorecard. `by_decision` carries per-type counts with `hit_rate` over decisive calls only and `mean_alpha_pct`. Rows whose window closed but were never graded are graded on request and stored back; calls inside the window count as `pending` with no price download.

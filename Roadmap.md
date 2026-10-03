@@ -28,7 +28,7 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P1.13 | Remove Watchlist and Compare: no added user value | Done (2026-10-03) |
 | P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
-| P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
+| P1.9 | Accuracy report: past calls vs realized 21-day performance | Done (2026-10-03) |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Planned |
 | P2.3 | Broker sync and failure hardening | Planned |
@@ -48,10 +48,6 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
 
 ## Next up
-
-### P1.9 Accuracy report: past calls vs realized 21-day performance
-
-The grading already exists in the database (every call is matured 21 days later on realized return and alpha vs SPY) and offline in the benchmark scorecard, but the app never shows it. Build an in-app **Accuracy** view: one row per matured decision with ticker, date, call, confidence, entry price, the stock's realized 21-day return, SPY's return over the same window, alpha, and a verdict (right, wrong, or neutral, using the same plus/minus thresholds as the grading rules). Aggregates on top: hit rate per decision type, mean alpha, and a pending count for calls still inside their window. Reuse the existing grading pipeline instead of new math, and keep the honest small-sample labeling ("n=10" reads as a curiosity, not a stat). This is the answer to the question every user asks on day two: "so how accurate is it, actually?"
 
 ### P1.14 TradingView analysis (future)
 
