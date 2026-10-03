@@ -29,6 +29,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_analysis_cache.py` | The one-hour analysis cache |
 | `check_changes.py` | The What-changed diff engine: deterministic lines, attach, previous-call lookup; price-history endpoint |
 | `check_accuracy.py` | The accuracy report engine: verdict rule, grading, aggregates, pending counts, outcome persistence, script rendering |
+| `check_watchlist.py` | Experimental watchlist (env-gated on): baseline vs newest call, change detection, owner isolation, API |
 | `check_search_export.py` | Runs/portfolio filtering, print brief, JSON and CSV exports |
 | `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |

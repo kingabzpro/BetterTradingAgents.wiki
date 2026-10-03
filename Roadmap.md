@@ -25,10 +25,10 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P1.10 | Debate judge replaces the rebuttal round | Done (2026-10-02) |
 | P1.11 | Depth tiers rebalanced: Fast 3 / Pro 7 / Max 10, debate skipped at Fast | Done (2026-10-02) |
 | P1.12 | Analysis UI modernization: verdict pills, confidence bars, debate strength bar, collapsible sections | Done (2026-10-02) |
-| P1.13 | Remove Watchlist and Compare: no added user value | Done (2026-10-03) |
+| P1.13 | Remove Watchlist and Compare: no added user value | Done (2026-10-03); both restored as opt-in experiments (Settings: Experimentation) |
 | P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
-| P1.9 | Accuracy report: past calls vs realized 21-day performance | Done (2026-10-03; in-app page retired the same day, `scripts/accuracy.py` is the report) |
+| P1.9 | Accuracy report: past calls vs realized 21-day performance | Done (2026-10-03; `scripts/accuracy.py` is the report, the page is an opt-in experiment) |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Planned |
 | P2.3 | Broker sync and failure hardening | Planned |

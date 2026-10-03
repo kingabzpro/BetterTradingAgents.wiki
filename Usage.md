@@ -80,6 +80,10 @@ Each run card shows its status, ticker decisions, elapsed time, result count, ou
 
 ![Run history with decisions, rerun, and JSON export actions](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/history.png)
 
+## Experimental features
+
+Retired UIs live behind an opt-in on the Settings page. Turn on **Enable experimentation** and an **Experimentation** tab appears with one toggle each for the **Accuracy** page, **Compare**, and the **Watchlist**; a feature is served only when its own toggle is on too, its nav link appears on every page, and turning it off makes the page 404 again. The toggles apply live, no restart. The accuracy report also always exists as a script: `uv run python scripts/accuracy.py`.
+
 ## Data honesty
 
 Forecasts are supporting evidence, never targets: each one is assessed against the ±1σ five-day move implied by the stock's own volatility, and the forecast card says so. Social sentiment with fewer than three posts reads as neutral with low confidence, never as a signal. Cached results keep their original timestamp and are labeled as cached. Every result card shows an estimated model cost at provider list prices, with `cost unknown` when a model has no known price.

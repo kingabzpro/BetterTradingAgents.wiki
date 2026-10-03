@@ -91,6 +91,10 @@ All optional; each has a built-in fallback.
 | `MAX_TICKERS` | `5` | Maximum tickers accepted in one analysis |
 | `DEBATE_ROUNDS` | `2` | Debate gate: `2`+ enables the judge round at Max depth (single round below it; Fast runs no debate at all) |
 | `STREAM_REASONING` | `0` | Live reasoning stream: `1` streams agent tokens to the UI (off by default: the stream is mostly the final JSON and reads as noise) |
+| `EXPERIMENTAL_FEATURES` | `0` | Master switch for the Settings Experimentation tab (`1` shows it) |
+| `FEATURE_ACCURACY` | `0` | `1` serves the experimental Accuracy page (needs the master switch too) |
+| `FEATURE_COMPARE` | `0` | `1` serves the experimental Compare page (needs the master switch too) |
+| `FEATURE_WATCHLIST` | `0` | `1` serves the experimental Watchlist page (needs the master switch too) |
 
 ## Storage
 
