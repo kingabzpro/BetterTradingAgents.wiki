@@ -18,14 +18,14 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P1.1 | Historical confidence calibration | Done (2026-09-09) |
 | P1.2 | Honest experiment and backtest workflow | Done (2026-09-09) |
 | P1.3 | Portfolio-level concentration risk | Done (2026-09-23) |
-| P1.4 | Watchlist and decision-change workflow | Shipped (2026-09-25); removal planned in P1.13 |
-| P1.5 | Compare decisions with price context | Shipped (2026-09-25); removal planned in P1.13 |
+| P1.4 | Watchlist and decision-change workflow | Shipped 2026-09-25; removed by P1.13 |
+| P1.5 | Compare decisions with price context | Shipped 2026-09-25; removed by P1.13 |
 | P1.6 | Find, filter, print, and export research | Done (2026-09-27) |
 | P1.7 | Market-regime analyst (S&P 500, Nasdaq, VIX, 10-year yield) | Done (2026-10-02, shipped as an analyst instead of a deterministic block) |
 | P1.10 | Debate judge replaces the rebuttal round | Done (2026-10-02) |
 | P1.11 | Depth tiers rebalanced: Fast 3 / Pro 7 / Max 10, debate skipped at Fast | Done (2026-10-02) |
 | P1.12 | Analysis UI modernization: verdict pills, confidence bars, debate strength bar, collapsible sections | Done (2026-10-02) |
-| P1.13 | Remove Watchlist and Compare: no added user value | Planned (2026-10-03) |
+| P1.13 | Remove Watchlist and Compare: no added user value | Done (2026-10-03) |
 | P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 | P1.9 | Accuracy report: past calls vs realized 21-day performance | Planned |
@@ -41,16 +41,13 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
 | P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
+| P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
 
 ## What shipped, in one breath
 
-Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; watchlist, comparison, search, and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
+Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
 
 ## Next up
-
-### P1.13 Remove Watchlist and Compare
-
-Owner decision (2026-10-03): Watchlist and Compare add no value to the core workflow. Remove both pages, their navigation links, result-card and History comparison actions, watchlist save actions, and supporting routes, storage, frontend assets, and checks that exist only for these features. Update the README and wiki to match the simplified app. Keep analysis, manager chat, History, and research exports as the core research workflow. This is planned removal; both features are still available until the change ships.
 
 ### P1.9 Accuracy report: past calls vs realized 21-day performance
 
@@ -89,7 +86,7 @@ Same audit, the honesty layer. Decisions with 1-2 day horizons can never mature 
 
 ### P2.10 Performance pass (after P1.13)
 
-History and watchlist reads fully decode every saved run's results JSON through Pydantic on every call, and the market-regime context is downloaded four times per ticker per run with no cache. One pass: decode only the summary fields the listing needs (decision, error, cost, tokens) instead of validating whole StockAnalysis models, one shared "newest analysis for ticker" query with early exit for the previous-call lookups, TTL caches for index downloads and close series (SPY fetched once per run, not per ticker), a stable analysis cache key with eviction on insert, WAL mode plus busy_timeout on every SQLite connection (concurrent writes currently drop decision rows silently), one shared httpx client instead of a fresh one per provider call, and deferred yfinance/alpaca imports for faster startup. Skip everything under the Watchlist and Compare pages: P1.13 removes them.
+History reads fully decode every saved run's results JSON through Pydantic on every call, and the market-regime context is downloaded four times per ticker per run with no cache. One pass: decode only the summary fields the listing needs (decision, error, cost, tokens) instead of validating whole StockAnalysis models, one shared "newest analysis for ticker" query with early exit for the previous-call lookups, TTL caches for index downloads and close series (SPY fetched once per run, not per ticker), a stable analysis cache key with eviction on insert, WAL mode plus busy_timeout on every SQLite connection (concurrent writes currently drop decision rows silently), one shared httpx client instead of a fresh one per provider call, and deferred yfinance/alpaca imports for faster startup.
 
 ### P2.11 Local-safety hardening (first slice of P2.2)
 
@@ -97,7 +94,11 @@ Do this before the app is ever anything but localhost. Require a loopback socket
 
 ### P2.12 Simplify pass (after P1.13)
 
-About 400 lines of dead and duplicated code from the same audit: dead rebuttal branches in bull and bear (the judge replaced the round), the redundant revalidate_assets middleware, manager.to_result with zero callers, unread constants (DISPLAY in all ten agent modules, EQUITY_PERIODS, models.Signal, the stale AGENTS_BY_DEPTH counts), the byte-identical to_result across the six analysts, the six copies of the sqlite _connect helper, hand-rolled correlation and OLS that the statistics module ships, and page bundles that re-implement util.js helpers instead of importing them. Skip code that P1.13 deletes.
+About 400 lines of dead and duplicated code from the same audit: dead rebuttal branches in bull and bear (the judge replaced the round), the redundant revalidate_assets middleware, manager.to_result with zero callers, unread constants (DISPLAY in all ten agent modules, EQUITY_PERIODS, models.Signal, the stale AGENTS_BY_DEPTH counts), the byte-identical to_result across the six analysts, the six copies of the sqlite _connect helper, hand-rolled correlation and OLS that the statistics module ships, and page bundles that re-implement util.js helpers instead of importing them.
+
+### P2.13 Drawdown brake memory: equity high-water mark
+
+The drawdown brake shipped 2026-10-03 (with the position-count cap), but it can only see the unrealized loss on open positions: once a SELL settles, that loss drops out of the P&L the gate reads, so an account that took its drawdown through closed losers looks healthy and BUYs freely, exactly the state a brake exists to stop. Persist a local equity high-water mark, snapshotted best-effort whenever the paper account is fetched, and compare current equity against it in the gate; a deposit or withdrawal resets the mark with a note. Alpaca's own fields cannot source this (`realized_pl` is today-only, `last_equity` is yesterday's close), so the local mark is the only honest reference.
 
 ## Explicitly deferred
 
