@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-03. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-04. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 ## Product rules
 
@@ -43,10 +43,11 @@ Where the project is and where it's going. Last updated: 2026-10-03. The guiding
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
 | P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Planned (2026-10-03) |
+| - | Incognito mode: market-only runs with no portfolio, no saving, no trading | Done (2026-10-04, user-requested off-roadmap) |
 
 ## What shipped, in one breath
 
-Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions.
+Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing.
 
 ## Next up
 

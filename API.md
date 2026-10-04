@@ -6,13 +6,14 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 
 | Method | Route | Purpose |
 |:---:|---|---|
-| `POST` | `/api/analyze` | Start an analysis run for one or more tickers |
+| `POST` | `/api/analyze` | Start an analysis run for one or more tickers; `incognito: true` starts a market-only run (unattributed, nothing persisted, no portfolio access, no trading) |
 | `GET` | `/api/discover` | Rank liquid growth companies with a research-grounded momentum score and return up to five candidates |
 | `GET` | `/api/runs` | List saved analysis runs, newest first |
 | `DELETE` | `/api/runs` | Clear the current browser's finished run history |
 | `GET` | `/api/runs/{run_id}` | Read run status and complete results |
 | `GET` | `/api/runs/{run_id}/events` | Stream live progress over SSE |
 | `POST` | `/api/runs/{run_id}/cancel` | Cancel a running analysis, keeping finished ticker results (repeated requests are harmless) |
+| `POST` | `/api/runs/{run_id}/discard` | Forget an incognito run (sent when its page closes): cancels it if still running and drops the in-memory copy; persisted runs are refused |
 | `POST` | `/api/runs/{run_id}/chat` | Ask the portfolio manager follow-up questions about one ticker of a run |
 | `GET` | `/api/broker/status` | Alpaca paper connection state (`configured`, `enabled`, caps); never carries credentials |
 | `GET` | `/api/broker/account` | Mapped paper account snapshot (equity, cash, buying power, status); 503 with a setup hint when unconfigured. The paper account IS the portfolio: the manager and risk gate read their holdings from it |
@@ -92,4 +93,4 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 
 ## Chat
 
-`POST /api/runs/{run_id}/chat` takes `{ticker, messages}` (up to 20 turns, 2,000 chars each) and returns `{ticker, answer, mock_mode}`. The manager persona answers grounded in that run's research; failed tickers return 409, missing runs 404, and oversized history 422.
+`POST /api/runs/{run_id}/chat` takes `{ticker, messages}` (up to 20 turns, 2,000 chars each) and returns `{ticker, answer, mock_mode}`. The manager persona answers grounded in that run's research; failed tickers return 409, missing runs 404, and oversized history 422. On an incognito run the dossier is built without a portfolio lookup, so the chat knows only the market research; a discarded incognito run 404s like any missing run.

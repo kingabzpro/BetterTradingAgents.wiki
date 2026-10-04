@@ -39,6 +39,12 @@ Type your follow-up question and select **Send** to continue the conversation ab
 
 Select **I Am Feeling Lucky** when you want the app to find research candidates automatically. The backend screens U.S.-listed companies (market cap between $1B and $50B, at least $100M trailing revenue with 10% growth, and over 500,000 average daily shares traded), then ranks them with a momentum score grounded in the published literature: 3-6 month formation momentum that skips the most recent month, path smoothness, 52-week-high proximity, and volatility scaling. Your chosen outlook adjusts the formation weights; the top five candidates go straight into the ticker input and through the normal workflow. The screen is cached for an hour, and the ranking is a research starting point, not a promise.
 
+## Incognito mode: try it without touching anything
+
+Flip **Incognito mode** on (the switch next to the quick-add chips) when you want to test the app without involving anything of yours. The run is market-only: the paper account is never read, the manager sees no holdings and no track record of your past calls, trading and saving (paper orders, watchlist, compare, history) are switched off, and nothing is written to the database or attributed to your browser. Server logs stay anonymous too: they record that an incognito run happened, never which ticker or which call.
+
+Everything else runs in full: live agent progress, the decision brief with evidence and sources, the risk gate's sizing and forecast check (only the portfolio-exposure caps are skipped, since there is no portfolio), and the per-ticker manager chat grounded in that run's research alone. Because the server keeps nothing, **Download report** (top of the Results section) exports the whole analysis as a self-contained HTML file built in your browser; closing the page tells the server to forget the run entirely, and old incognito runs are pruned automatically.
+
 ## Portfolio: your Alpaca paper account
 
 The paper account **is** the portfolio. Its cash, equity, open positions, and every order this app placed are fetched fresh from Alpaca whenever the page loads; nothing is tracked in a parallel local book. The manager sees the paper holdings when making its next call, and the risk gate's exposure caps use the paper equity. A **Download CSV** action exports the open positions.
