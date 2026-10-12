@@ -12,6 +12,7 @@ Click a link, create the account, copy the API key it hands you, paste it in. Th
 | [DeepSeek](https://platform.deepseek.com/api_keys) | opens the DeepSeek API key page | Solid reasoning at low prices |
 | [OpenRouter](https://openrouter.ai/keys) | opens the OpenRouter key page | One key, hundreds of models to swap between |
 | [Alibaba Qwen](https://modelstudio.console.alibabacloud.com/) | opens Model Studio, where the DashScope key lives | Fast models with big context windows |
+| [Fireworks AI](https://fireworks.ai/account/api-keys) | opens the Fireworks API key page | Hosted open models (Llama 4, DeepSeek, Qwen, Kimi) at pay-per-token rates; new accounts get $1 in free credits. Model IDs use the full form `accounts/fireworks/models/<model>` |
 | [OpenAI](https://platform.openai.com/api-keys) | opens the OpenAI API key page | The classic; usually the priciest option |
 
 Every one of those pages walks you through creating an account first if you don't have one; the key is a string like `sk-...` on the same screen.
