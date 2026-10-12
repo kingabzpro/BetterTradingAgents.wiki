@@ -2,7 +2,7 @@ How the system is built. The [README](https://github.com/kingabzpro/BetterTradin
 
 ## The stack, in one paragraph
 
-One FastAPI process runs on your machine: it serves a vanilla HTML/CSS/JS frontend (no build step), the REST API, the SSE streams, and the background autopilot loop. SQLite is the only local storage; the paper account lives at Alpaca and is read fresh on every request. Any OpenAI-compatible LLM works, role by role: a cheap fast model for the researchers, a stronger one for the manager.
+One FastAPI process runs on your machine: it serves a vanilla HTML/CSS/JS frontend (no build step), the REST API, the SSE streams, and the background autopilot loop. SQLite is the only local storage; the paper account lives at Alpaca and is read fresh on every request. Any OpenAI-compatible LLM works, role by role: a cheap fast model for the researchers, a stronger one for the manager. The page shell is server-rendered from one template (app/pages.py fills the shared navigation), cross-page behavior lives in static/js/ui.js, and scripts/check_ui.py keeps helpers, nav markers, and design tokens from drifting; assets carry no version stamps because no-cache plus ETag revalidates everything.
 
 ## The workflow
 
