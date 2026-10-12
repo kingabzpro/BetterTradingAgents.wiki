@@ -157,7 +157,7 @@ whose group exposure breaches the cap, it never blocks the trade.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `MEMORY_HORIZON_DAYS` | `21` | Days a past call is held before its realized-return grade is final |
+| `MEMORY_HORIZON_DAYS` | `21` | Fallback grading window in days; new runs grade on their outlook horizon (1 day day-trade, 5 short term, 21 long term) |
 | `MEMORY_REFLECT_WITH_LLM` | `0` | `1` asks the LLM for reflection lessons instead of deterministic sentences |
 | `CALIBRATION_MIN_OBSERVATIONS` | `30` | Minimum mature graded decisions before a confidence bucket shows a track record instead of `Track record unavailable` |
 

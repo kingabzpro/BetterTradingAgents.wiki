@@ -60,7 +60,7 @@ The Trades page polls the autopilot status while open; when a session reaches co
 
 ## Forecasting
 
-Each analysis includes a five-trading-day price forecast from a hosted chain: Nixtla TimeGPT while its quota allows, then TSFM.ai Chronos-2, then a local 60-day log-linear trend; the cards and the run footer say which model answered (`forecast_method`). The app sends up to 512 historical daily closes and reports the fifth predicted close. A dedicated analyst weighs the projection against the same ±1σ five-day noise band the risk gate uses - the band is precomputed into its payload, so the annualized volatility figure is never mistaken for a five-day band. Projections are supporting evidence, never a target.
+Each analysis includes a five-trading-day price forecast from a hosted chain: Nixtla TimeGPT while its quota allows, then TSFM.ai Chronos-2, then a local 60-day log-linear trend; the cards and the run footer say which model answered (`forecast_method`). The app sends up to 512 historical daily closes and reports the predicted close at the run's outlook horizon (next session for day trades, five trading days for short term, about a month for long term). A dedicated analyst weighs the projection against the same ±1σ five-day noise band the risk gate uses - the band is precomputed into its payload, so the annualized volatility figure is never mistaken for a five-day band. Projections are supporting evidence, never a target.
 
 ## Social sentiment
 
@@ -72,7 +72,7 @@ Every completed run records its call plus calibration provenance. Past decisions
 
 ## Risk gate
 
-Deterministic code owns money and limits; LLMs summarize evidence. Every BUY is sized by volatility, then capped by max-position, max-invested, and min-cash fractions; a forecast beyond the stock's own plus-or-minus one sigma noise band downgrades the trade. Downgrades are flagged with the exact reason. The caps read the Alpaca paper account (cash, equity, open positions), so a BUY is checked against what you actually hold; when the broker cannot be reached, the BUY still surfaces but carries an `exposure caps skipped: portfolio unavailable` flag instead of a fake pass.
+Deterministic code owns money and limits; LLMs summarize evidence. Every BUY is sized by volatility, then capped by max-position, max-invested, and min-cash fractions; a forecast beyond the stock's own plus-or-minus one sigma noise band (scaled to the run's outlook horizon) downgrades the trade. Downgrades are flagged with the exact reason. The caps read the Alpaca paper account (cash, equity, open positions), so a BUY is checked against what you actually hold; when the broker cannot be reached, the BUY still surfaces but carries an `exposure caps skipped: portfolio unavailable` flag instead of a fake pass.
 
 ## Discovery: I Am Feeling Lucky
 
