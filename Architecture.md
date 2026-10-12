@@ -58,9 +58,9 @@ The server binds to 127.0.0.1 only, and middleware closes the browser drive-by v
 
 The Trades page polls the autopilot status while open; when a session reaches completed or failed, the page raises an opt-in desktop Notification with a short summary. Dedupe state lives in localStorage, enabling stamps what already finished so nothing replays, and skipped sessions stay silent.
 
-## TimeGPT forecasting
+## Forecasting
 
-Each analysis includes a five-trading-day price forecast. The app sends up to 512 historical daily closes to Nixtla's TimeGPT and reports the fifth predicted close; a dedicated analyst weighs it against implied volatility and the local trend fit, so the debate gets an interpreted view. Without a key (or when the API is down) a local 60-day log-linear trend fills the same fields, and the cards say which model answered. Projections are supporting evidence, never a target.
+Each analysis includes a five-trading-day price forecast from a hosted chain: Nixtla TimeGPT while its quota allows, then TSFM.ai Chronos-2, then a local 60-day log-linear trend; the cards and the run footer say which model answered (`forecast_method`). The app sends up to 512 historical daily closes and reports the fifth predicted close. A dedicated analyst weighs the projection against the same ±1σ five-day noise band the risk gate uses - the band is precomputed into its payload, so the annualized volatility figure is never mistaken for a five-day band. Projections are supporting evidence, never a target.
 
 ## Social sentiment
 
