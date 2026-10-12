@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-04. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-12. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 ## Product rules
 
@@ -43,6 +43,13 @@ Where the project is and where it's going. Last updated: 2026-10-04. The guiding
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
 | P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Planned (2026-10-03) |
+| P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Planned (2026-10-12, from the TradingAgents comparison) |
+| P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
+| P1.17 | Settle every due decision, not only the analyzed ticker | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.15 | CI gate: offline checks and lint on every push | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.16 | Data breadth: FRED macro and insider transactions | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.18 | Bound runaway reasoning: max_tokens and a retry budget | Planned (2026-10-12, from the TradingAgents comparison) |
 | - | Incognito mode: market-only runs with no portfolio, no saving, no trading | Done (2026-10-04, user-requested off-roadmap) |
 
 ## What shipped, in one breath
@@ -102,6 +109,34 @@ The drawdown brake shipped 2026-10-03 (with the position-count cap), but it can 
 
 Diagnosis (2026-10-03): the pre-agent data phase reached 245 seconds. Three provider calls sit on the critical path serially although none depends on the others: the TimeGPT forecast waits for the whole stock-data gather to finish although it only needs the price history; the Olostep news fallback (45s timeout plus two article scrapes) runs after the gather whenever Finnhub has no news, which is the norm for the small caps discovery picks; and Olostep social carries a 45s timeout inside the gather. yfinance's profile call has no timeout at all and slows to tens of seconds under rate limiting, the market-regime indices download once per ticker instead of once per run, and none of this data is cached between runs. One pass: start TimeGPT and the Olostep fallback concurrently with the gather, cut Olostep timeouts to 15-20 seconds (news degrades gracefully), give yfinance a hard timeout, fetch the indices once per run, and add the short TTL caches shared with P2.10 (prices, news, social, indices, SPY). On top, per-agent time: record the wall time of every stage (data fetch as its own stage, each researcher, debate, judge, manager) on each run, surface it beside the run's cost estimate, and flag any stage that blows its budget in the log so "which agent is slow" is one glance instead of archaeology. The goal is per-agent time and overall speed without changing a single decision: pure scheduling, timeouts, and caching; providers that fail still degrade exactly as gracefully as today.
 
+### P1.15 Point-in-time fundamentals from SEC EDGAR (as filed)
+
+The backtest harness excludes the fundamental analyst because Finnhub and yfinance serve only current-vintage statements, so a replay cannot see fundamentals without look-ahead. SEC EDGAR records the date every figure was filed, needs no key, and covers US filers, so a replay dated T can read the statements exactly as they stood that day: a period that has ended but has not been filed yet is not served, and a figure restated later still reads as first reported. Add an as-filed fundamentals vendor (`app/tools/sec_edgar.py`) and a `sec_edgar` mode to `build_snapshot`, then let the fundamental analyst into replays. Keep current-vintage exclusion as the default and the loud look-ahead flag on the opt-in path. This is the single change that lets the fundamental analyst be measured honestly instead of dropped.
+
+### P1.16 Regional benchmarks and multi-market tickers
+
+Alpha is graded against SPY everywhere (`app/memory.py`, `scripts/benchmark.py`, `app/accuracy.py`), which is wrong for any non-US listing and adds FX drift to the scorecard. Add a benchmark resolver (exchange suffix -> regional index, e.g. `^NSEI`, `^N225`, `^HSI`, `^FTSE`, `^GSPTSE`, `^AXJO`, `^BSESN`) and route memory, accuracy, and the benchmark script through it; make the benchmark configurable even for US-only use. Pair with exchange-suffixed ticker support so Hong Kong, Tokyo, London, India, A-share, and crypto tickers resolve and benchmark correctly. Do not promote any multi-market result until the P1.2 holdout harness can score it.
+
+### P1.17 Settle every due decision, not only the analyzed ticker
+
+`get_reflections` grades only the ticker being analyzed, and cross-ticker lessons read already-mature rows, so a decision on a ticker never analyzed again never matures and never enters the track record or the P1.1 calibration. Promote the accuracy sweep into a reusable `memory.settle_pending()` and run it on a schedule (or once per run), so the scorecard fills in without re-analyzing each ticker. The grading rules stay owned by `app/memory.py`; this only changes when they run.
+
+### P2.15 CI gate: offline checks and lint on every push
+
+The repo has no `.github/` at all: the `scripts/check_*.py` suite and the browser smoke only run when a developer remembers `uv run test`. Add a GitHub Actions workflow that runs `uv run test` (the offline groups), `ruff`, and a clean-install import smoke across the supported Python versions, so a broken check or an undeclared dependency fails before merge. Keep the network- and user-file-free property the checks already have.
+
+### P2.16 Data breadth: FRED macro and insider transactions
+
+The market-regime analyst reads indices, VIX, and the 10-year yield only, and the fundamental analyst sees a metrics snapshot. Add a keyless FRED macro vendor (CPI, policy rate, unemployment) as news/market input and an insider-transactions input for the fundamental analyst, each optional and degrading to today's behaviour when unavailable. Both are current-vintage by nature; a replay must withhold them rather than leak later prints.
+
+### P2.17 Resume an interrupted run from the last completed agent
+
+Interrupted runs are saved and reopenable, but a re-run re-executes every agent. Persist each agent's completed result as it lands and let a resume re-run only the missing or failed slots, so a long Max-depth run that fails at the manager does not repay for the six researchers it already finished. Reuse the durable `analysis_runs` row and the SSE replay, and clear the checkpoint once the run completes.
+
+### P2.18 Bound runaway reasoning: max_tokens and a retry budget
+
+A reasoning model that emits unbounded output can hang a run until the LLM timeout. Add `MAX_TOKENS` forwarded to every provider and a configurable `LLM_MAX_RETRIES`, alongside the existing JSON-mode/stream feature-detection and the 429/5xx backoff, so a runaway or a transient rate-limit burst is bounded instead of fatal. Default both to today's effective behaviour.
+
 ## Explicitly deferred
 
 - Dropping the CrewAI layer (owner decision 2026-10-01: keep CrewAI). The measured case for the swap was that the eight agents are prompt-only calls over precomputed data, exercising no tools, delegation, or memory features, with a heavy dependency tree and a hidden second LLM call on malformed JSON. The call is to keep it: the agent abstraction, LiteLLM provider routing, and the shortest path to real tool use later are worth it, and "powered by CrewAI" is part of the project. If keeping: pin the CrewAI version so a major cannot break the pipeline, and revisit only if dependency weight or the hidden-retry behavior becomes a real problem.
@@ -113,6 +148,9 @@ Diagnosis (2026-10-03): the pre-agent data phase reached 245 seconds. Three prov
 - Gamified streaks, confetti, leaderboards, and pressure notifications: they do not improve decision quality (see the [SEC digital engagement statement](https://www.sec.gov/newsroom/speeches-statements/gensler-dep-request-comment)).
 - A frontend framework migration: revisit only when vanilla code blocks a measured product need.
 - TypeSafe Jev integration: researched 2026-09-23 and parked; the strongest fit was claim verification beside the risk flags, but at single-user scale the savings are pennies. Revisit when per-judgment cost matters or the verification feature is wanted.
+- Tool-calling agents that fetch their own data (TradingAgents runs analysts over tools with a `max_tool_rounds` cap): this project pre-fetches data and passes a deterministic payload, which is cheaper, faster, and immune to hallucinated tool calls (the upstream changelog is mostly tool-signature and wrong-symbol fixes). Keep the payload design; revisit only if adaptive fetching shows a measured edge in the paired harness.
+- Five-tier rating (Buy / Overweight / Hold / Underweight / Sell): the risk gate, sizing, and the paper-order path are built on ternary BUY/HOLD/SELL, and the track record is graded on direction. Keep ternary unless a paired experiment shows the extra tiers change graded outcomes.
+- A CLI-first headless surface and a LangGraph rewrite: the web UI, SSE stream, and scheduled autopilot already cover unattended runs, and the CrewAI stack is a deliberate keep (see above).
 
 ## Release gates
 
