@@ -36,7 +36,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_memory.py` | Decision memory: recording, grading, reflections |
 | `check_automation.py` | Autopilot sessions: gate ladder, discovery + held merge, decision-to-order gating, timeouts, skip recording (fake broker, discovery, and run store) |
 | `check_settings.py` | Settings store and API: masking, keychain round-trip, clamps and choices, blank-secret-means-unchanged, reset, keychain fallback, drive-by guard (fake keyring) |
-| `check_backtest.py` | The backtest harness: replay, holdout split, paired mode, memory isolation |
+| `check_backtest.py` | The backtest harness: replay, as-filed SEC EDGAR fundamentals, CLI depth tiers, holdout split, paired mode, memory isolation |
 | `backtest_smoke.py` | Regenerates the 3-ticker baseline backtest report |
 | `check_browser_smoke.py` | Automated browser smoke test: keyboard journey, focus, live regions, reflow (system Edge/Chrome via the dev-only playwright dependency; skips with exit 0 when unavailable) |
 | `smoke_llm.py` | One-shot check that the configured LLM endpoint answers |

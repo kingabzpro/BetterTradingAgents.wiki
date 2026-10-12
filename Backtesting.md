@@ -14,7 +14,7 @@ uv run python -m app.backtest --tickers NVDA,AMD,META --start 2026-03-01 --end 2
 
 ## Point-in-time data
 
-Six months of OHLCV ending at each decision date and company news filtered to published on or before the date (anti-look-ahead, enforced in code). Fundamentals have no point-in-time source, so replays exclude the fundamental analyst by default; the flag to opt back into current-vintage data makes the report carry a large look-ahead warning. Social posts have no point-in-time archive either, so sentiment replays with an honest neutral instead of leaking present-day chatter. Portfolio context and decision memory are disabled during replay so nothing leaks from after the date.
+Six months of OHLCV ending at each decision date and company news filtered to published on or before the date (anti-look-ahead, enforced in code). Fundamentals come in three vintages: excluded by default, `--sec-edgar-fundamentals` serves US statements exactly as filed on or before each date (SEC records the filing date of every figure, so it is a real point-in-time source and the fundamental analyst runs), and `--allow-current-fundamentals` replays current-vintage values with a large look-ahead warning in the report. Social posts have no point-in-time archive either, so sentiment replays with an honest neutral instead of leaking present-day chatter. Portfolio context and decision memory are disabled during replay so nothing leaks from after the date.
 
 ## Grading with costs
 
@@ -24,7 +24,7 @@ BUY earns the window's return minus a round-trip cost, SELL scores zero by defau
 
 - **Baselines**: every report includes an all-HOLD baseline, per-ticker buy-and-hold, and a deterministic momentum baseline under the same costs.
 - **Holdout**: dates before the holdout date form the tune period and dates on or after it an untouched test period, each with its sample size, a 95% bootstrap interval for mean alpha, and a plain verdict that refuses to promote results on thin samples.
-- **Paired experiments**: two backtests that differ in exactly one dimension (depth, judge, forecast, sentiment, model), sharing the same snapshot cache, dates, costs, and seed, reporting the paired alpha difference with its own interval. Tune debate depth here, not by eyeballing one report.
+- **Paired experiments**: two backtests that differ in exactly one dimension (depth, rebuttals, forecast, sentiment, model), sharing the same snapshot cache, dates, costs, and seed, reporting the paired alpha difference with its own interval. Tune debate depth here, not by eyeballing one report.
 
 ## Reproducibility
 

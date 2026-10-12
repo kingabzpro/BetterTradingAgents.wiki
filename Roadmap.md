@@ -43,7 +43,7 @@ Where the project is and where it's going. Last updated: 2026-10-12. The guiding
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
 | P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Planned (2026-10-03) |
-| P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Planned (2026-10-12, from the TradingAgents comparison) |
+| P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Done (2026-10-12) |
 | P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
 | P1.17 | Settle every due decision, not only the analyzed ticker | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.15 | CI gate: offline checks and lint on every push | Planned (2026-10-12, from the TradingAgents comparison) |
@@ -54,7 +54,7 @@ Where the project is and where it's going. Last updated: 2026-10-12. The guiding
 
 ## What shipped, in one breath
 
-Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing.
+Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty and as-filed SEC EDGAR fundamentals; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing.
 
 ## Next up
 
@@ -109,9 +109,9 @@ The drawdown brake shipped 2026-10-03 (with the position-count cap), but it can 
 
 Diagnosis (2026-10-03): the pre-agent data phase reached 245 seconds. Three provider calls sit on the critical path serially although none depends on the others: the TimeGPT forecast waits for the whole stock-data gather to finish although it only needs the price history; the Olostep news fallback (45s timeout plus two article scrapes) runs after the gather whenever Finnhub has no news, which is the norm for the small caps discovery picks; and Olostep social carries a 45s timeout inside the gather. yfinance's profile call has no timeout at all and slows to tens of seconds under rate limiting, the market-regime indices download once per ticker instead of once per run, and none of this data is cached between runs. One pass: start TimeGPT and the Olostep fallback concurrently with the gather, cut Olostep timeouts to 15-20 seconds (news degrades gracefully), give yfinance a hard timeout, fetch the indices once per run, and add the short TTL caches shared with P2.10 (prices, news, social, indices, SPY). On top, per-agent time: record the wall time of every stage (data fetch as its own stage, each researcher, debate, judge, manager) on each run, surface it beside the run's cost estimate, and flag any stage that blows its budget in the log so "which agent is slow" is one glance instead of archaeology. The goal is per-agent time and overall speed without changing a single decision: pure scheduling, timeouts, and caching; providers that fail still degrade exactly as gracefully as today.
 
-### P1.15 Point-in-time fundamentals from SEC EDGAR (as filed)
+### P1.15 Point-in-time fundamentals from SEC EDGAR (as filed) (done 2026-10-12)
 
-The backtest harness excludes the fundamental analyst because Finnhub and yfinance serve only current-vintage statements, so a replay cannot see fundamentals without look-ahead. SEC EDGAR records the date every figure was filed, needs no key, and covers US filers, so a replay dated T can read the statements exactly as they stood that day: a period that has ended but has not been filed yet is not served, and a figure restated later still reads as first reported. Add an as-filed fundamentals vendor (`app/tools/sec_edgar.py`) and a `sec_edgar` mode to `build_snapshot`, then let the fundamental analyst into replays. Keep current-vintage exclusion as the default and the loud look-ahead flag on the opt-in path. This is the single change that lets the fundamental analyst be measured honestly instead of dropped.
+Shipped as the keyless as-filed vendor `app/tools/sec_edgar.py` plus a `sec_edgar` mode in `build_snapshot` (CLI: `--sec-edgar-fundamentals`), so the fundamental analyst runs in replays honestly instead of being dropped. SEC records the filing date of every figure, so a replay dated T reads the statements exactly as they stood that day: a period that has ended but has not been filed yet is not served, and a figure restated later still reads as first reported. Current-vintage exclusion stays the default, the loud look-ahead flag stays on the `current` opt-in path, and the report labels the as-filed mode as point-in-time with no look-ahead. Verified by the backtest check group (first-reported selection, as-of gate, TTM margins/growth/ROE/EPS, graceful gaps, and a mock replay with the analyst in the roster) and a live two-ticker Max-depth replay against real EDGAR data.
 
 ### P1.16 Regional benchmarks and multi-market tickers
 
