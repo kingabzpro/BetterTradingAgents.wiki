@@ -20,6 +20,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_streaming.py` | The live reasoning stream: sink, caps, transient events, e2e |
 | `check_chat.py` | The manager chat: dossier, validation, mock + history fallback |
 | `check_decision_brief.py` | The decision brief: staleness by outlook, coverage, gate change |
+| `check_ui.py` | The shared UI layer: single-source helpers, nav markers, no manual ?v= stamps, token resolution, module import/export consistency |
 | `check_run_controls.py` | Run controls: cancel, rerun, partial results |
 | `check_incognito.py` | Incognito mode: no portfolio fetch, no memory read/write, nothing persisted, cache isolation, unattributed API run, chat, discard (including mid-run), pruning |
 | `check_calibration.py` | Confidence calibration: buckets, sample gate, Brier, API |
