@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-12. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-13. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 ## Product rules
 
@@ -50,6 +50,7 @@ Where the project is and where it's going. Last updated: 2026-10-12. The guiding
 | P2.16 | Data breadth: FRED macro and insider transactions | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.18 | Bound runaway reasoning: max_tokens and a retry budget | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.19 | Local Chronos-2 forecast provider: drop the metered TimeGPT dependency | Planned (2026-10-13; the Nixtla monthly quota ran dry) |
 | - | Incognito mode: market-only runs with no portfolio, no saving, no trading | Done (2026-10-04, user-requested off-roadmap) |
 | - | UI pass: one shared UI layer, decision-first results, real charts | Done (2026-10-12, user-requested off-roadmap) |
 
@@ -137,6 +138,10 @@ Interrupted runs are saved and reopenable, but a re-run re-executes every agent.
 ### P2.18 Bound runaway reasoning: max_tokens and a retry budget
 
 A reasoning model that emits unbounded output can hang a run until the LLM timeout. Add `MAX_TOKENS` forwarded to every provider and a configurable `LLM_MAX_RETRIES`, alongside the existing JSON-mode/stream feature-detection and the 429/5xx backoff, so a runaway or a transient rate-limit burst is bounded instead of fatal. Default both to today's effective behaviour.
+
+### P2.19 Local Chronos-2 forecast provider (after the Nixtla quota ran dry)
+
+Mid-October the Nixtla monthly request limit ran out and every TimeGPT call started returning 429, so each run fell back to the linear trend while the cards read "TimeGPT unavailable". The forecast slot should not depend on one metered API. Add a third provider beside the Nixtla call in `app/tools/market_data.py`: `chronos`, running Amazon Chronos-2 (120M parameters, open weights, `pip install chronos-forecasting`) locally on CPU, selected by a `forecast_provider` setting (`nixtla`, `chronos`, `local`, with `auto` preferring TimeGPT while the key is set and falling back to Chronos-2 when installed). Output is normalized to the same shape the risk gate already consumes: the median forecast as the point estimate and the quantile spread as the noise band, so the veto and sizing logic is untouched. Backtests keep forcing the local model, the chain degrades in the same order (TimeGPT, Chronos-2, linear trend), and zero API quota is consumed. Verified by unit checks with a stubbed model plus a live smoke, and the forecast card labels the method `chronos-2` exactly like it labels `timegpt-1` today.
 
 ## Explicitly deferred
 
