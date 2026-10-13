@@ -82,8 +82,9 @@ All optional; each has a built-in fallback.
 |---|---|---|
 | `FINNHUB_API_KEY` | Not set | Company profiles, fundamentals, and news; falls back to yfinance |
 | `OLOSTEP_API_KEY` | Not set | News search/scraping fallback and Reddit/StockTwits sentiment search |
-| `NIXTLA_API_KEY` | Not set | Nixtla TimeGPT 5-day forecast; falls back to the next hosted provider |
-| `TSFM_API_KEY` | Not set | TSFM.ai hosted Chronos-2 5-day forecast, used when TimeGPT is unavailable; falls back to the local trend model |
+| `NIXTLA_API_KEY` | Not set | Nixtla TimeGPT forecast at the run's horizon; falls back to the next provider in the chain |
+| `TSFM_API_KEY` | Not set | TSFM.ai hosted Chronos-2 forecast, used when TimeGPT is unavailable; falls back to the local Chronos-2 or the trend model |
+| `FORECAST_PROVIDER` | `auto` | Forecast chain selector: `auto` (TimeGPT, then hosted TSFM Chronos-2, then the trend model), or pin one: `nixtla`, `chronos` (a LOCAL Chronos-2, dormant in auto, needs `uv sync --extra chronos`), `local` |
 | `SEC_EDGAR_USER_AGENT` | Not set | Contact string sent to SEC EDGAR when replaying as-filed fundamentals in backtests; a project default is used unless set |
 
 ## Analysis
