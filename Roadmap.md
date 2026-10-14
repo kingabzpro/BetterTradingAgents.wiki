@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-13. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-14. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 ## Product rules
 
@@ -42,7 +42,7 @@ Where the project is and where it's going. Last updated: 2026-10-13. The guiding
 | P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
-| P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Planned (2026-10-03) |
+| P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Done (2026-10-14) |
 | P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Done (2026-10-12) |
 | P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
 | P1.17 | Settle every due decision, not only the analyzed ticker | Planned (2026-10-12, from the TradingAgents comparison) |
@@ -107,9 +107,9 @@ About 400 lines of dead and duplicated code from the same audit: dead rebuttal b
 
 The drawdown brake shipped 2026-10-03 (with the position-count cap), but it can only see the unrealized loss on open positions: once a SELL settles, that loss drops out of the P&L the gate reads, so an account that took its drawdown through closed losers looks healthy and BUYs freely, exactly the state a brake exists to stop. Persist a local equity high-water mark, snapshotted best-effort whenever the paper account is fetched, and compare current equity against it in the gate; a deposit or withdrawal resets the mark with a note. Alpaca's own fields cannot source this (`realized_pl` is today-only, `last_equity` is yesterday's close), so the local mark is the only honest reference.
 
-### P2.14 Run speed: overlap the data phase, budget provider timeouts, time every agent
+### P2.14 Run speed: overlap the data phase, budget provider timeouts, time every agent (done 2026-10-14)
 
-Diagnosis (2026-10-03): the pre-agent data phase reached 245 seconds. Three provider calls sit on the critical path serially although none depends on the others: the TimeGPT forecast waits for the whole stock-data gather to finish although it only needs the price history; the Olostep news fallback (45s timeout plus two article scrapes) runs after the gather whenever Finnhub has no news, which is the norm for the small caps discovery picks; and Olostep social carries a 45s timeout inside the gather. yfinance's profile call has no timeout at all and slows to tens of seconds under rate limiting, the market-regime indices download once per ticker instead of once per run, and none of this data is cached between runs. One pass: start TimeGPT and the Olostep fallback concurrently with the gather, cut Olostep timeouts to 15-20 seconds (news degrades gracefully), give yfinance a hard timeout, fetch the indices once per run, and add the short TTL caches shared with P2.10 (prices, news, social, indices, SPY). On top, per-agent time: record the wall time of every stage (data fetch as its own stage, each researcher, debate, judge, manager) on each run, surface it beside the run's cost estimate, and flag any stage that blows its budget in the log so "which agent is slow" is one glance instead of archaeology. The goal is per-agent time and overall speed without changing a single decision: pure scheduling, timeouts, and caching; providers that fail still degrade exactly as gracefully as today.
+Shipped as one scheduling pass with identical decisions. `get_stock_data` now takes the hosted forecast as a hook and starts it the moment price history lands (it only needs the closes), and the Olostep news fallback starts as soon as Finnhub comes back empty instead of trailing the whole gather by up to its full timeout; the TimeGPT-then-TSFM chain moved into `market_data.get_hosted_forecast` so the workflow hands one callable down and backtests replay it unchanged. Olostep calls dropped from 45s to a 20s cap (`OLOSTEP_TIMEOUT`), and every yfinance call in the data phase gained a hard cap (60s for the required history, 20s for the best-effort profile and news) through a `wait_for` wrapper that degrades instead of hanging. `get_market_context` is served from a 5-minute TTL cache, so the indices download once per run instead of once per ticker. Every stage's wall time (data fetch, each researcher, debate, judge, manager) lands in `StockAnalysis.stage_timings_s`, renders in the run footer beside the cost estimate, and any stage over its deliberately generous budget (60s data, 180s researchers, 240s debate/manager, 120s judge) logs a warning. Verified by the new check_run_speed group (overlap ordering, fallback gating, cache hit, timeout fallback, the stage map on a full offline replay) and the whole suite including the browser smoke.
 
 ### P1.15 Point-in-time fundamentals from SEC EDGAR (as filed) (done 2026-10-12)
 
