@@ -61,6 +61,8 @@ Connect a free Alpaca **paper** account and it becomes the primary portfolio. Ad
 
 The adapter is paper-only by construction: the client is built with `paper=True` hardcoded, so no configuration can reach the live broker. Server-side caps apply to every submission (`ALPACA_MAX_ORDER_USD`, `ALPACA_MAX_ORDERS_PER_DAY`, and stale research older than `ALPACA_MAX_DECISION_AGE_HOURS` hours is refused). Paper fills are a simulation, never live-trading proof; the disclosure is on the Trades page.
 
+The page also watches broker sync: a reconciliation sweep at startup and every 15 minutes settles any order a crash left pending and refreshes partial fills; an open order at Alpaca that this app did not place raises an out-of-sync banner at the top of the page.
+
 ## Automated trading sessions (autopilot, optional)
 
 With paper trading configured, the Trades page offers an **Automated trading sessions** card: enable it and a background loop runs a full trading session on a schedule with no human click. Each session scans the market for the strongest candidates (the same research-backed screen behind "I Am Feeling Lucky"), adds every held ticker so SELL decisions can act, runs the complete agent pipeline as one ordinary run, and submits the trades it agrees with:

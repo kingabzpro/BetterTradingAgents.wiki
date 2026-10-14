@@ -92,6 +92,7 @@ All optional; each has a built-in fallback.
 |---|---|---|
 | `MAX_TICKERS` | `5` | Maximum tickers accepted in one analysis |
 | `DEBATE_ROUNDS` | `2` | Debate gate: `2`+ enables the judge round at Max depth (single round below it; Fast runs no debate at all) |
+| `RUN_TIMEOUT_MINUTES` | `30` | Wall-clock deadline for one analysis run; a hung provider call fails the run instead of leaving it running forever (P2.8) |
 | `STREAM_REASONING` | `0` | Live reasoning stream: `1` streams agent tokens to the UI (off by default: the stream is mostly the final JSON and reads as noise) |
 | `EXPERIMENTAL_FEATURES` | `0` | Master switch for the Settings Experimentation tab (`1` shows it) |
 | `FEATURE_ACCURACY` | `0` | `1` serves the experimental Accuracy page (needs the master switch too) |
@@ -124,6 +125,7 @@ base-url override exists.
 | `ALPACA_MAX_ORDER_USD` | `10000` | Per-order notional cap |
 | `ALPACA_MAX_ORDERS_PER_DAY` | `20` | Non-rejected submissions per UTC day |
 | `ALPACA_MAX_DECISION_AGE_HOURS` | `72` | Research older than this cannot be traded |
+| `BROKER_SYNC_INTERVAL_MINUTES` | `15` | Interval of the reconciliation sweep (minimum 5): refreshes non-terminal local orders by client order id and diffs Alpaca's open orders against them for the out-of-sync banner; a startup sweep runs before autopilot starts |
 
 ## Autopilot sessions
 
@@ -158,6 +160,7 @@ whose group exposure breaches the cap, it never blocks the trade.
 | Variable | Default | Purpose |
 |---|---|---|
 | `MEMORY_HORIZON_DAYS` | `21` | Fallback grading window in days; new runs grade on their outlook horizon (1 day day-trade, 5 short term, 21 long term) |
+| `MEMORY_SETTLE_INTERVAL_MINUTES` | `60` | Interval of the scheduled settle pass (minimum 15) that grades every decision whose horizon window closed, even if its ticker is never analyzed again (P1.17) |
 | `MEMORY_REFLECT_WITH_LLM` | `0` | `1` asks the LLM for reflection lessons instead of deterministic sentences |
 | `CALIBRATION_MIN_OBSERVATIONS` | `30` | Minimum mature graded decisions before a confidence bucket shows a track record instead of `Track record unavailable` |
 

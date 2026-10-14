@@ -31,12 +31,12 @@ Where the project is and where it's going. Last updated: 2026-10-14. The guiding
 | P1.9 | Accuracy report: past calls vs realized 21-day performance | Done (2026-10-03; `scripts/accuracy.py` is the report, the page is an opt-in experiment) |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
 | P2.2 | Deployment and operational hardening | Planned |
-| P2.3 | Broker sync and failure hardening | Planned |
+| P2.3 | Broker sync and failure hardening | Done (2026-10-14) |
 | P2.4 | Auto-exit rules, bear-market brake, webhooks | Planned (base landed) |
 | P2.5 | In-app settings with OS-keychain secrets | Done (2026-10-01) |
 | P2.6 | Browser notifications for finished sessions | Done (2026-10-01) |
 | P2.7 | Guided first-run onboarding | Planned |
-| P2.8 | Concurrency and run-lifecycle hardening | Planned (2026-10-03 audit) |
+| P2.8 | Concurrency and run-lifecycle hardening | Done (2026-10-14) |
 | P2.9 | Decision-truth and grading fixes | Done (2026-10-03) |
 | P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
 | P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
@@ -45,7 +45,7 @@ Where the project is and where it's going. Last updated: 2026-10-14. The guiding
 | P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Done (2026-10-14) |
 | P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Done (2026-10-12) |
 | P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
-| P1.17 | Settle every due decision, not only the analyzed ticker | Planned (2026-10-12, from the TradingAgents comparison) |
+| P1.17 | Settle every due decision, not only the analyzed ticker | Done (2026-10-14) |
 | P2.15 | CI gate: offline checks and lint on every push | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.16 | Data breadth: FRED macro and insider transactions | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
@@ -56,7 +56,7 @@ Where the project is and where it's going. Last updated: 2026-10-14. The guiding
 
 ## What shipped, in one breath
 
-Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty and as-filed SEC EDGAR fundamentals; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing; and a three-part UI pass: one shared UI layer with a drift-guard check suite, a decision-first results experience (verdict, evidence strength, and risk adjustments read at a glance), and real charts for price context, equity versus SPY, and the graded-call record.
+Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty and as-filed SEC EDGAR fundamentals; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing; and a three-part UI pass: one shared UI layer with a drift-guard check suite, a decision-first results experience (verdict, evidence strength, and risk adjustments read at a glance), and real charts for price context, equity versus SPY, and the graded-call record. A hardening pass (2026-10-14) added broker reconciliation sweeps that settle crashed submissions and flag drift with an out-of-sync banner, serialized order guards with a wall-clock deadline on every run, and a scheduled settle pass that matures every due decision whether or not its ticker is analyzed again.
 
 ## Next up
 
@@ -69,9 +69,9 @@ First verify supported integration options, data availability, licensing, and ac
 
 The shared-deployment gate: migrations with tested rollback, owner isolation, backups, and operational metrics. Nothing ships shared before this is done.
 
-### P2.3 Broker sync and failure hardening
+### P2.3 Broker sync and failure hardening (done 2026-10-14)
 
-A startup and interval reconciliation sweep by client order id, a bulk drift check with an out-of-sync banner, startup recovery before new submissions, partial-fill and concurrency caps, and classified retries on broker read paths.
+Shipped as one reconciliation pass. A startup sweep plus an interval sweep (`BROKER_SYNC_INTERVAL_MINUTES`, default 15) refresh every non-terminal local order against Alpaca by client order id: rows a crash left `pending_submit` or `unknown` settle honestly (filled, or rejected when Alpaca never saw them), and partial fills land in the row with quantity and price. The startup sweep runs before the automation loop starts, so recovery always precedes any new submission. Each sweep also diffs Alpaca's own open orders against the local set: an order this app did not place is stored as drift and shown as an out-of-sync banner on the portfolio page; `GET /api/broker/sync` refreshes a stored state staler than a minute, so polling tabs reach the broker at most once a minute. Broker read paths (account, positions, clock, equity, open orders) retry rate limits, broker 5xx, and network drops with a short backoff while auth and validation errors fail immediately; the order POST path still retries nothing blindly. Verified by the new check_broker_sync group (startup recovery, partial fills, drift and re-sync, sweep failure recorded, retry classification, endpoint staleness) and the whole suite including the browser smoke.
 
 ### P2.4 Autopilot expansion: auto-exit rules, bear-market brake, webhooks
 
@@ -83,9 +83,9 @@ A startup and interval reconciliation sweep by client order id, a bulk drift che
 
 Detect unconfigured providers from the settings snapshot, walk through key entry with live validation (a one-token LLM ping, an Alpaca account read), and end with a preflight checklist mirroring the autopilot gate ladder. Skippable, and built entirely on the P2.5 settings store.
 
-### P2.8 Concurrency and run-lifecycle hardening
+### P2.8 Concurrency and run-lifecycle hardening (done 2026-10-14)
 
-The 2026-10-03 code audit found two check-then-act races on the order path and a few failure modes that only show up under load. One pass: give autopilot sessions a real lock (the "already running" flag is set after three network calls, so two sessions can trade at once), serialize the submit_order guard checks (the open-order dedupe and the daily cap both read-then-act, so concurrent orders slip past), re-check positions before each BUY, give every run an execution deadline so one hung provider call cannot leave runs "running" forever or wedge later runs through the shared in-flight map, snapshot the SSE replay list so mid-run events stop double-delivering, and drop finished runs from memory once they are persisted. While in automation: wrap the corrupt-row JSON load in the listing and move session writes off the event loop.
+Shipped as one pass over the 2026-10-03 audit findings. Autopilot sessions take a real `asyncio.Lock` before any network call (the old "already running" boolean was set after three broker and discovery calls, so a schedule tick racing a manual run could trade at once), `submit_order` holds a lock across the open-order dedupe and daily-cap checks through the row insert (concurrent submits could all pass the read-then-act guards), and every BUY re-checks positions at order time, not session start. Every run now has a wall-clock deadline (`RUN_TIMEOUT_MINUTES`, default 30): a hung provider call fails the run with a timeout error instead of leaving it "running" forever, and the last waiter on a shared in-flight analysis cancels it and drops it from the map, so one zombie no longer wedges every later run that joins it. SSE reconnects replay from a snapshot of the event list, so an event emitted mid-replay stops arriving twice; finished runs leave memory after a short reconnect grace once persisted (status, chat, and orders read through run history); automation session writes run off the event loop; and a corrupt session row renders empty instead of blanking the portfolio card. Verified by the new check_lifecycle group (5 concurrent submits yield exactly 1 POST and 4 conflicts, deadline fires on a hung analysis, zombie cleanup, replay dedupe, eviction with DB fallback, mid-session position fills blocked) and the whole suite.
 
 ### P2.9 Decision-truth and grading fixes (done 2026-10-03)
 
@@ -119,9 +119,9 @@ Shipped as the keyless as-filed vendor `app/tools/sec_edgar.py` plus a `sec_edga
 
 Alpha is graded against SPY everywhere (`app/memory.py`, `scripts/benchmark.py`, `app/accuracy.py`), which is wrong for any non-US listing and adds FX drift to the scorecard. Add a benchmark resolver (exchange suffix -> regional index, e.g. `^NSEI`, `^N225`, `^HSI`, `^FTSE`, `^GSPTSE`, `^AXJO`, `^BSESN`) and route memory, accuracy, and the benchmark script through it; make the benchmark configurable even for US-only use. Pair with exchange-suffixed ticker support so Hong Kong, Tokyo, London, India, A-share, and crypto tickers resolve and benchmark correctly. Do not promote any multi-market result until the P1.2 holdout harness can score it.
 
-### P1.17 Settle every due decision, not only the analyzed ticker
+### P1.17 Settle every due decision, not only the analyzed ticker (done 2026-10-14)
 
-`get_reflections` grades only the ticker being analyzed, and cross-ticker lessons read already-mature rows, so a decision on a ticker never analyzed again never matures and never enters the track record or the P1.1 calibration. Promote the accuracy sweep into a reusable `memory.settle_pending()` and run it on a schedule (or once per run), so the scorecard fills in without re-analyzing each ticker. The grading rules stay owned by `app/memory.py`; this only changes when they run.
+Shipped as a scheduled settle pass. The accuracy sweep was promoted into a reusable `memory.settle_pending()` that grades every decision whose horizon window has closed, whether or not its ticker gets analyzed again, so a call on a ticker never re-analyzed now reaches the track record, the P1.1 calibration, and the cross-ticker lessons on its own. The pass runs from a sleep-first background loop every `MEMORY_SETTLE_INTERVAL_MINUTES` (default 60; sleeping first keeps the offline checks download-free) and before every Accuracy page read, which now just settles and aggregates instead of carrying its own grading loop. The grading rules stay owned by `app/memory.py`; this only changed when they run. Verified by new check_memory sections (a due row matures against synthetic closes, a young row stays open, the pass is idempotent, a row with an unreadable date is never due, the loop spawns and sleeps) and the whole suite.
 
 ### P2.15 CI gate: offline checks and lint on every push
 

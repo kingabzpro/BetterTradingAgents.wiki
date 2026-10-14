@@ -22,10 +22,12 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_decision_brief.py` | The decision brief: staleness by outlook, coverage, gate change |
 | `check_ui.py` | The shared UI layer: single-source helpers, nav markers, no manual ?v= stamps, token resolution, module import/export consistency |
 | `check_run_controls.py` | Run controls: cancel, rerun, partial results |
+| `check_lifecycle.py` | Concurrency and run lifecycle (P2.8): autopilot session lock, serialized submit guards (5 concurrent submits, 1 POST), BUY position re-check, run deadline, hung in-flight cleanup, SSE replay snapshot, finished-run eviction, corrupt session rows |
 | `check_incognito.py` | Incognito mode: no portfolio fetch, no memory read/write, nothing persisted, cache isolation, unattributed API run, chat, discard (including mid-run), pruning |
 | `check_calibration.py` | Confidence calibration: buckets, sample gate, Brier, API |
 | `check_cost.py` | The per-run model cost estimate: price table, math, unpriced floors, persistence |
 | `check_run_history.py` | Durable run history: save/restore, owner scoping, indexes |
+| `check_run_speed.py` | Run pipeline speed (P2.14): forecast overlap, news-fallback gating, market-context cache, provider timeout caps, stage timings on a full offline replay |
 | `check_setup_wizard.py` | The setup wizard: preset, mock, and merge paths; key never leaks into output |
 | `check_llm_reliability.py` | Per-role LLMs, failure classification, retry paths |
 | `check_analysis_cache.py` | The one-hour analysis cache |
@@ -36,7 +38,10 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |
 | `check_automation.py` | Autopilot sessions: gate ladder, discovery + held merge, decision-to-order gating, timeouts, skip recording (fake broker, discovery, and run store) |
+| `check_broker_sync.py` | Broker reconciliation (P2.3): startup sweep settles pending/unknown rows, partial fills sync, drift check + `/api/broker/sync`, sweep-failure recording, classified read retries (fake client, zero broker calls) |
 | `check_settings.py` | Settings store and API: masking, keychain round-trip, clamps and choices, blank-secret-means-unchanged, reset, keychain fallback, drive-by guard (fake keyring) |
+| `check_manager_reasoning.py` | Per-role reasoning-effort overrides reach the actual provider requests |
+| `check_trust_ui.py` | Provenance, backward compatibility, and trust-first UI hooks |
 | `check_backtest.py` | The backtest harness: replay, as-filed SEC EDGAR fundamentals, CLI depth tiers, holdout split, paired mode, memory isolation |
 | `backtest_smoke.py` | Regenerates the 3-ticker baseline backtest report |
 | `check_browser_smoke.py` | Automated browser smoke test: keyboard journey, focus, live regions, reflow (system Edge/Chrome via the dev-only playwright dependency; skips with exit 0 when unavailable) |

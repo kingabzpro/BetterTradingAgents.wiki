@@ -23,6 +23,7 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 | `DELETE` | `/api/broker/orders/{client_order_id}` | Cancel a non-terminal order; 422 passes through when it can no longer be canceled |
 | `GET` | `/api/broker/equity` | Paper-account equity timeseries (`{dates, equity}`) for the performance card |
 | `GET` | `/api/broker/performance` | Per filled order: return since fill and alpha vs SPY over the same window |
+| `GET` | `/api/broker/sync` | Last reconciliation sweep (`checked_at`, `in_sync`, `reconciled`, `drift`): open orders at the broker this app did not place; backs the portfolio page's out-of-sync banner, refreshed at most once a minute |
 | `GET` | `/api/price-history/{ticker}` | Six months of daily closes (`{dates, closes}`) for the price-context chart |
 | `GET` | `/api/health` | Check configuration and provider status |
 
