@@ -129,16 +129,17 @@ base-url override exists.
 
 ## Autopilot sessions
 
-Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Full behavior in [Usage](Usage).
+Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. Each session always re-checks every held position (sell-or-hold) first, then fills the rest of the session from the market scan, skipping names it analyzed in the last few days so the shortlist rotates instead of repeating for weeks. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Full behavior in [Usage](Usage).
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `AUTOMATION_ENABLED` | `0` | Seeds the persisted toggle on first boot |
 | `AUTOMATION_INTERVAL_MINUTES` | `240` | Minutes between sessions (minimum 15) |
 | `AUTOMATION_CANDIDATES` | `3` | Discovered candidates per session (the "I Am Feeling Lucky" screen) |
+| `AUTOMATION_CANDIDATE_COOLDOWN_DAYS` | `3` | Names analyzed in the last N days rest, so the shortlist rotates; `0` disables (held positions are always checked) |
 | `AUTOMATION_MIN_CONFIDENCE` | `0.65` | BUYs need at least this final (risk-gated) confidence; SELLs always act |
 | `AUTOMATION_OUTLOOK` | `short_term` | Session outlook: `day_trade`, `short_term`, or `long_term` |
-| `AUTOMATION_DEPTH` | `medium` | Session depth: `fast`, `medium`, or `expert` |
+| `AUTOMATION_DEPTH` | `pro` | Session depth: `fast`, `pro`, or `max` (legacy names `medium`/`expert` still accepted) |
 | `AUTOMATION_ALLOW_SELLS` | `1` | A SELL decision exits the held position |
 | `AUTOMATION_SESSION_TIMEOUT_MINUTES` | `40` | A session longer than this is cancelled and recorded as failed |
 

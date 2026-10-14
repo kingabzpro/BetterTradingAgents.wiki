@@ -65,11 +65,13 @@ The page also watches broker sync: a reconciliation sweep at startup and every 1
 
 ## Automated trading sessions (autopilot, optional)
 
-With paper trading configured, the Trades page offers an **Automated trading sessions** card: enable it and a background loop runs a full trading session on a schedule with no human click. Each session scans the market for the strongest candidates (the same research-backed screen behind "I Am Feeling Lucky"), adds every held ticker so SELL decisions can act, runs the complete agent pipeline as one ordinary run, and submits the trades it agrees with:
+With paper trading configured, the Trades page offers an **Automated trading sessions** card: enable it and a background loop runs a full trading session on a schedule with no human click. Every session re-checks all held positions first (sell-or-hold), then scans the market for the strongest fresh candidates (the same research-backed screen behind "I Am Feeling Lucky"), runs the complete agent pipeline as one ordinary run, and submits the trades it agrees with:
 
+- Candidates rotate: a name analyzed in the last `AUTOMATION_CANDIDATE_COOLDOWN_DAYS` days (default 3, `0` disables) rests, so sessions walk down the ranking and explore the rest of the screen instead of replaying the same shortlist for weeks. "I Am Feeling Lucky" still shows the deterministic top picks.
+- Held positions lead the session, so the session ticker cap can only ever drop a rotating candidate, never an open position that still needs its sell-or-hold decision.
 - BUYs need at least `AUTOMATION_MIN_CONFIDENCE` final (risk-gated) confidence, are sized by the risk gate's suggested size, and are skipped for tickers already held (autopilot never adds to a position). SELLs exit held positions when the manager says so.
 - Every order goes through the same guarded broker path as a manual click, so the kill switch, per-order and daily caps, and decision-freshness checks still apply. Sessions never trade mock decisions, and scheduled sessions only run while the market is open (a manual "Run session now" may trade a closed market; those orders queue for the next open).
-- Sessions are recorded on the card with their decisions and orders, and each links to its analysis run. The toggle is persisted (it survives restarts) and seeded from `AUTOMATION_ENABLED` on first boot; interval, candidate count, confidence bar, outlook, depth, and sells are editable on the Settings page and in [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example).
+- Sessions are recorded on the card with their decisions and orders, and each links to its analysis run. The toggle is persisted (it survives restarts) and seeded from `AUTOMATION_ENABLED` on first boot; interval, candidate count, candidate cooldown, confidence bar, outlook, depth, and sells are editable on the Settings page and in [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example).
 
 ## Desktop notifications
 

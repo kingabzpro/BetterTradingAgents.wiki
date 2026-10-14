@@ -44,7 +44,7 @@ Old "medium" and "expert" values normalize to Pro and Max everywhere, so saved r
 
 ## Autopilot sessions
 
-A background asyncio loop runs whole sessions on a schedule: discover candidates (the momentum screen behind "I Am Feeling Lucky"), add every held ticker so SELL decisions can act, run the normal pipeline as one ordinary run, then submit the trades it agrees with through the same guarded broker path a human click uses. A session holds a real lock taken before any network call, so a schedule tick and a manual "Run now" can never trade at once; BUYs need a confidence bar, re-check positions at order time, and are never added to an existing position; the loop survives crashes, cancels sessions that run too long, and records every session with its decisions, orders, and errors.
+A background asyncio loop runs whole sessions on a schedule: discover candidates (the momentum screen behind "I Am Feeling Lucky"), add every held ticker so SELL decisions can act, run the normal pipeline as one ordinary run, then submit the trades it agrees with through the same guarded broker path a human click uses. A session holds a real lock taken before any network call, so a schedule tick and a manual "Run now" can never trade at once; BUYs need a confidence bar, re-check positions at order time, and are never added to an existing position; the loop survives crashes, cancels sessions that run too long, and records every session with its decisions, orders, and errors. Candidate selection carries a memory: names analyzed in the last `AUTOMATION_CANDIDATE_COOLDOWN_DAYS` days are held out of the shortlist (backfilled from the ranking only if the fresh pool runs short), and held positions lead the session ticker list so the session cap can never drop an open position's sell-or-hold check.
 
 ## Broker reconciliation
 
@@ -52,7 +52,7 @@ Paper trading assumes the local order book and Alpaca agree, so they are checked
 
 ## Settings and secrets
 
-A single field spec drives the Settings page and API: 44 settings, 9 of them secrets. Non-secret overrides live in SQLite; secrets never do: they go to the OS credential vault (Windows Credential Manager, macOS Keychain, Linux Secret Service). Precedence is keychain/DB override over .env default, values apply live with no restart, the API never returns a secret value, and Reset restores the .env defaults. Without an OS keychain, secrets fall back to the local database unencrypted and the UI says so.
+A single field spec drives the Settings page and API: 53 settings, 10 of them secrets. Non-secret overrides live in SQLite; secrets never do: they go to the OS credential vault (Windows Credential Manager, macOS Keychain, Linux Secret Service). Precedence is keychain/DB override over .env default, values apply live with no restart, the API never returns a secret value, and Reset restores the .env defaults. Without an OS keychain, secrets fall back to the local database unencrypted and the UI says so.
 
 ## Local API hardening
 
