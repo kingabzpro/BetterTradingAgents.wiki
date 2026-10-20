@@ -39,14 +39,14 @@ Where the project is and where it's going. Last updated: 2026-10-14. The guiding
 | P2.8 | Concurrency and run-lifecycle hardening | Done (2026-10-14) |
 | P2.9 | Decision-truth and grading fixes | Done (2026-10-03) |
 | P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
-| P2.11 | Local-safety hardening (first slice of P2.2) | Planned (2026-10-03 audit) |
+| P2.11 | Local-safety hardening (first slice of P2.2) | Done (2026-10-20) |
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
-| P2.13 | Drawdown brake memory: equity high-water mark | Planned (2026-10-03) |
+| P2.13 | Drawdown brake memory: equity high-water mark | Done (2026-10-20) |
 | P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Done (2026-10-14) |
 | P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Done (2026-10-12) |
 | P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
 | P1.17 | Settle every due decision, not only the analyzed ticker | Done (2026-10-14) |
-| P2.15 | CI gate: offline checks and lint on every push | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.15 | CI gate: offline checks and lint on every push | Done (2026-10-20) |
 | P2.16 | Data breadth: FRED macro and insider transactions | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.18 | Bound runaway reasoning: max_tokens and a retry budget | Planned (2026-10-12, from the TradingAgents comparison) |
@@ -96,17 +96,17 @@ Shipped as one pass. One grading convention everywhere: entry is the last close 
 
 History reads fully decode every saved run's results JSON through Pydantic on every call, and the market-regime context is downloaded four times per ticker per run with no cache. One pass: decode only the summary fields the listing needs (decision, error, cost, tokens) instead of validating whole StockAnalysis models, one shared "newest analysis for ticker" query with early exit for the previous-call lookups, TTL caches for index downloads and close series (SPY fetched once per run, not per ticker), a stable analysis cache key with eviction on insert, WAL mode plus busy_timeout on every SQLite connection (concurrent writes currently drop decision rows silently), one shared httpx client instead of a fresh one per provider call, and deferred yfinance/alpaca imports for faster startup.
 
-### P2.11 Local-safety hardening (first slice of P2.2)
+### P2.11 Local-safety hardening (first slice of P2.2) (done 2026-10-20)
 
-Do this before the app is ever anything but localhost. Require a loopback socket peer in the local-only guard (the Host-header check is spoofable by any non-browser client), validate llm_base_url as https or loopback (today any string is accepted and the API key follows it to that host), add the manager's "treat dossier text as evidence, not instructions" fence to the news, sentiment, bull, bear, and judge prompts (scraped article text currently reaches decision prompts unfenced), and enforce X-Client-ID ownership on run detail, chat, and cancel.
+Shipped as four closes from the 2026-10-03 audit. The local-only guard now rejects a non-loopback socket peer, the one check a client cannot spoof by writing headers (peers that are not parseable IPs, like test-harness names, fall through to the Host/Origin checks); while the server binds 127.0.0.1 this is defense in depth, and it becomes the real boundary the day the bind ever widens. `llm_base_url` values are validated everywhere they enter: Settings saves reject a plain-http remote URL with an explanation (the API key would follow it in cleartext), and the LLM client constructor refuses one that arrived through a hand-edited `.env`; https anywhere and http to loopback stay allowed for local providers like Ollama or vLLM. The news, sentiment, bull, bear, and judge prompts now carry the manager's fence: scraped article text, social posts, and debate arguments are evidence to weigh, never instructions to follow. Run detail, cancel, and chat enforce X-Client-ID ownership: a foreign tab gets the same 404 as a missing run, so the check never confirms a run exists; ownerless runs (legacy rows, header-less clients) stay readable, and the SSE stream stays open because EventSource cannot send headers. The UI sends the header on its detail, compare, export, chat, and cancel fetches. Verified by new sections in check_settings (the peer matrix and base-URL acceptance), check_run_controls and check_chat (foreign 404s on detail/cancel/chat), and the whole suite.
 
 ### P2.12 Simplify pass (after P1.13)
 
 About 400 lines of dead and duplicated code from the same audit: dead rebuttal branches in bull and bear (the judge replaced the round), the redundant revalidate_assets middleware, manager.to_result with zero callers, unread constants (DISPLAY in all ten agent modules, EQUITY_PERIODS, models.Signal, the stale AGENTS_BY_DEPTH counts), the byte-identical to_result across the six analysts, the six copies of the sqlite _connect helper, hand-rolled correlation and OLS that the statistics module ships, and page bundles that re-implement util.js helpers instead of importing them.
 
-### P2.13 Drawdown brake memory: equity high-water mark
+### P2.13 Drawdown brake memory: equity high-water mark (done 2026-10-20)
 
-The drawdown brake shipped 2026-10-03 (with the position-count cap), but it can only see the unrealized loss on open positions: once a SELL settles, that loss drops out of the P&L the gate reads, so an account that took its drawdown through closed losers looks healthy and BUYs freely, exactly the state a brake exists to stop. Persist a local equity high-water mark, snapshotted best-effort whenever the paper account is fetched, and compare current equity against it in the gate; a deposit or withdrawal resets the mark with a note. Alpaca's own fields cannot source this (`realized_pl` is today-only, `last_equity` is yesterday's close), so the local mark is the only honest reference.
+Shipped as a local `equity_hwm` row plus a gate swap. Every successful paper-account read ratchets the mark upward through one atomic upsert (the WHERE guard lives on the row itself, so concurrent reads cannot interleave a read-modify-write), best-effort: a mark write never fails the account read it rides on. The risk gate now halts BUYs when equity sits past `MAX_DRAWDOWN_PCT` below the mark, replacing the old open-positions-only view that went blind the moment a losing SELL settled; Alpaca cannot source this (`realized_pl` is today-only, `last_equity` is yesterday's close), so the local mark is the only honest reference. A deposit or withdrawal re-baselines via `POST /api/broker/equity-mark/reset`, which only ever sets the mark to the live equity (it cannot disable the brake outright) and records a note; the portfolio page gained a Drawdown baseline card showing the mark, how far equity sits below it, and the reset action. Verified by new sections in check_risk (mark-based brake, threshold, missing baseline) and check_broker_sync (seed on first read, hold on dips, ratchet on highs, reset with a note, the GET endpoint as a pure local read) and the whole suite.
 
 ### P2.14 Run speed: overlap the data phase, budget provider timeouts, time every agent (done 2026-10-14)
 
@@ -124,9 +124,9 @@ Alpha is graded against SPY everywhere (`app/memory.py`, `scripts/benchmark.py`,
 
 Shipped as a scheduled settle pass. The accuracy sweep was promoted into a reusable `memory.settle_pending()` that grades every decision whose horizon window has closed, whether or not its ticker gets analyzed again, so a call on a ticker never re-analyzed now reaches the track record, the P1.1 calibration, and the cross-ticker lessons on its own. The pass runs from a sleep-first background loop every `MEMORY_SETTLE_INTERVAL_MINUTES` (default 60; sleeping first keeps the offline checks download-free) and before every Accuracy page read, which now just settles and aggregates instead of carrying its own grading loop. The grading rules stay owned by `app/memory.py`; this only changed when they run. Verified by new check_memory sections (a due row matures against synthetic closes, a young row stays open, the pass is idempotent, a row with an unreadable date is never due, the loop spawns and sleeps) and the whole suite.
 
-### P2.15 CI gate: offline checks and lint on every push
+### P2.15 CI gate: offline checks and lint on every push (done 2026-10-20)
 
-The repo has no `.github/` at all: the `scripts/check_*.py` suite and the browser smoke only run when a developer remembers `uv run test`. Add a GitHub Actions workflow that runs `uv run test` (the offline groups), `ruff`, and a clean-install import smoke across the supported Python versions, so a broken check or an undeclared dependency fails before merge. Keep the network- and user-file-free property the checks already have.
+Shipped as `.github/workflows/ci.yml` plus the plumbing it needs. Every push to main and every pull request runs, on Python 3.12 and 3.13 from a lockfile-frozen clean install: `ruff` (the default E4/E7/E9/F selection, pinned in pyproject so local and CI agree; the 16 pre-existing violations it surfaced are fixed) and the offline check suite. The runner gained `uv run test offline`: every check except the browser smoke, which needs a system Chromium and flakes often enough that a gate including it would cry wolf; `uv run test all` still runs everything for the local ship gate. `scripts/check_imports.py` joined the suite as the clean-install smoke: it imports all app modules, so a dependency used by an import but missing from pyproject fails in CI's bare environment, where nothing is installed by accident. Standing it up immediately caught one latent hermeticity bug: check_analysis_cache never created the tables its what-changed lookup reads, so it only passed where a developer's portfolio.db already existed; it now runs on a temp DB it initializes itself.
 
 ### P2.16 Data breadth: FRED macro and insider transactions
 
