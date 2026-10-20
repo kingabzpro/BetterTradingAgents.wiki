@@ -24,7 +24,11 @@ BUY earns the window's return minus a round-trip cost, SELL scores zero by defau
 
 - **Baselines**: every report includes an all-HOLD baseline, per-ticker buy-and-hold, and a deterministic momentum baseline under the same costs.
 - **Holdout**: dates before the holdout date form the tune period and dates on or after it an untouched test period, each with its sample size, a 95% bootstrap interval for mean alpha, and a plain verdict that refuses to promote results on thin samples.
-- **Paired experiments**: two backtests that differ in exactly one dimension (depth, rebuttals, forecast, sentiment, model), sharing the same snapshot cache, dates, costs, and seed, reporting the paired alpha difference with its own interval. Tune debate depth here, not by eyeballing one report.
+- **Paired experiments**: two backtests that differ in exactly one dimension (depth, rebuttals, forecast, sentiment, model), sharing the same snapshot cache, dates, costs, and seed, reporting the per-decision net-return difference with its own interval (matched alphas would be zero by construction in long-only mode: two arms positioned on the same day are both BUYs, and disagreements drop out of the match). Tune debate depth here, not by eyeballing one report.
+
+## What the first sweep found
+
+A six-arm optimization sweep (2026-10-21; NVDA, AMD, META, MSFT, AAPL, TSLA; 23 dates every 21 days; holdout 2026-02-15; [report](https://github.com/kingabzpro/BetterTradingAgents/blob/main/backtests/report-sweep.md)) changed one knob at a time against the Fast + short-term baseline, reusing one snapshot cache. On the untouched test period the Max roster (judge plus sentiment) came out clearly ahead: +94.87% cumulative versus the baseline's -9.19%, a mean +1.28% net per decision with a 95% interval excluding zero ([paired report](https://github.com/kingabzpro/BetterTradingAgents/blob/main/backtests/report-paired-depth.md)), and roughly half the baseline's max drawdown. Slower long-term windows also helped; removing the forecast analyst was the worst arm, so it stays. Honest caveats: the positioned test sample (27) sits one short of the 30-decision promotion bar, and mock mode measures the rule-based agents, not the LLMs. Re-run or extend it with `uv run python scripts/backtest_sweep.py`.
 
 ## Reproducibility
 
