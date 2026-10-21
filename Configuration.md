@@ -64,7 +64,7 @@ Any OpenAI-compatible endpoint.
 |---|---|---|
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible API endpoint |
 | `LLM_API_KEY` | Not set | Enables the LLM agents (researchers, debaters, manager) |
-| `LLM_MODEL` | `gpt-5.6-luna` | Model used by every agent without a per-role override |
+| `LLM_MODEL` | `gpt-6-luna` | Model used by every agent without a per-role override |
 | `LLM_TEMPERATURE` | `0.2` | Sampling temperature |
 | `LLM_TIMEOUT_SECONDS` | `90` | Timeout for each agent call |
 | `LLM_REASONING_EFFORT` | Not set | Optional provider-specific reasoning effort (e.g. `none`/`low` for GLM) |
