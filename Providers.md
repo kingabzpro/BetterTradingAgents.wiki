@@ -19,19 +19,29 @@ Every one of those pages walks you through creating an account first if you don'
 
 ## Which model? (our recommendations)
 
-Two jobs, two tastes:
+Two jobs, two tastes. Picks below track the
+[Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models)
+as of October 2026, so "really good" means measured, not vibes.
 
 **For fast agent work** (the researchers and the debate), we recommend one of:
 
-- OpenAI GPT-6 Luna (`gpt-6-luna`)
-- GLM-5.3-Flash (`glm-5.3-flash`)
-- DeepSeek 4.1 Flash (`deepseek-4.1-flash`)
+| Model | Model id | Why |
+|---|---|---|
+| Claude Haiku 5.5 | `anthropic/claude-haiku-5.5` (OpenRouter) | AA #20 (43.4); 382 tok/s at $0.10/$0.50 per 1M tokens, the cheapest credible fast tier |
+| GPT-6 Luna | `gpt-6-luna` | Fast OpenAI pick for agent loops |
+| GLM-5.3-Flash | `glm-5.3-flash` | Great everyday default, very cheap |
+| DeepSeek 4.1 Flash | `deepseek-4.1-flash` | AA #23 (39.5); 320 tok/s, a latency record |
 
 **For reasoning and coming up with a good report** (the manager's final call), we recommend one of:
 
-- GPT-6.1 Sol (`gpt-6.1-sol`)
-- GLM-5.3 (`glm-5.3`)
-- MiniMax v2.6 Pro (`minimax-v2.6-pro`)
+| Model | Model id | Why |
+|---|---|---|
+| Claude Opus 5.5 | `anthropic/claude-opus-5.5` (OpenRouter) | AA #1 (57.6), the top score measured; $4/$20 per 1M tokens |
+| Claude Sonnet 5.5 | `anthropic/claude-sonnet-5.5` (OpenRouter) | AA #2 (56.0); near-Opus at half the price |
+| GPT-6.1 Sol | `gpt-6.1-sol` | OpenAI's reasoner (GPT-6 Astra sits at #7, 52.7, but costs $10/$50) |
+| Gemini 4 Argon | Gemini API or OpenRouter | AA #8 (52.6) at $2/$10 |
+| MiMo-V2.6-Pro | open weights; hosts listed on its AA model page | AA #15 (46.3); beats pricier closed APIs at ~$0.44/$0.87 |
+| GLM-5.3 | `glm-5.3` | Strong reasoning at a fraction of the frontier price |
 
 Put the fast one in `LLM_MODEL` and the strong one in `LLM_MODEL_MANAGER` (Settings page or `.env`), so the crew runs cheap and the judgment runs deep. Model ids shift over time: copy the exact id from your provider's console. A typical analysis costs a few cents.
 
