@@ -96,7 +96,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 </details>
 
 <details>
-<summary><b>🔭 Future</b> - planned, parked, and ruled out (13 items)</summary>
+<summary><b>🔭 Future</b> - planned, parked, and ruled out (14 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
@@ -111,6 +111,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 | P2.20 | Desktop app for Windows and Linux | Planned (2026-10-22, owner-requested) |
 | P2.21 | Layered decision memory: decay, scored retrieval, reflections | Planned (2026-10-22, owner-requested) |
 | P2.22 | Cross-platform security and secrets: Windows, macOS, Linux | Planned (2026-10-22, owner-requested) |
+| P2.23 | Security hardening pass: rebinding regression test, headers, redaction check, CI supply-chain gate | Planned (2026-10-22, owner-requested) |
 | P2.19 | Local Chronos-2 forecast provider: drop the metered TimeGPT dependency | Dormant (2026-10-13, owner call: no local forecasting in the app) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 
@@ -137,6 +138,8 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 **P2.21 Layered decision memory: decay, scored retrieval, reflections.** Upgrade the lesson store into layered memory in the FinMem shape (arXiv 2311.13743). Short-term working memory holds this run's evidence; an intermediate layer holds recent graded calls; a deep layer holds lessons that survived repeated grading. Each layer carries its own decay rate, retrieval scores candidate memories by recency, relevance, and importance so the manager brief carries the few events that matter instead of everything, and a reflection written after each graded outcome explains what the evidence got wrong. Only reflections that keep proving out promote to the deep layer. Pure data and prompt work inside the existing memory module; no new dependencies.
 
 **P2.22 Cross-platform security and secrets: Windows, macOS, Linux.** Make security a property of the app on every OS, not just the Windows desktop path. Keys live in the OS keychain via keyring today, which maps to Windows Credential Manager, macOS Keychain, and Linux Secret Service, but headless Linux (servers, containers) often has no secret service available at all. Add a documented fallback for those environments (an encrypted secrets file or injected environment, clearly scoped, never committed), verify each backend end to end on all three operating systems, and run a general security pass over the whole surface (local bind and peer guards, header checks, the P2.2 deployment boundary) so key storage is one layer of the story rather than all of it.
+
+**P2.23 Security hardening pass (OWASP-informed).** A focused pass that keeps the local-only posture and closes the gaps a 2026 review would flag. A DNS-rebinding regression test: the P2.11 Host and Origin guards already block the classic rebinding vector behind the 2025 MCP SDK CVE, and a dedicated check keeps it that way by replaying attacker Host headers (foreign domains, numeric-IP variants, port tricks) against every route. Security headers on every response: a strict CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy; cheap here because the UI is one-origin vanilla JS. A secrets-never-logged guarantee (OWASP LLM02, Sensitive Information Disclosure): a check asserts key values never appear in logs, run reports, SSE events, or error text. A CI supply-chain gate: pip-audit for known dependency CVEs plus secret scanning on every push, beside the existing ruff and offline checks. Light per-endpoint rate limits on the local API to bound resource exhaustion (OWASP Unbounded Consumption; P2.18 bounds the LLM side of the same risk).
 
 #### Parked
 
@@ -177,6 +180,7 @@ What the TradingAgents paper (arXiv 2412.20138) actually supports, and what it d
 - **The paper's headline numbers are not a benchmark to chase.** Three months, three tickers, and Sharpe figures the authors themselves flag as window artifacts. This is why the backtest harness refuses current-vintage fundamentals, demands baselines, holdouts, and bootstrap intervals, and why nothing is promoted on a thin sample.
 - **Look-ahead is the known failure mode of LLM agent backtests** (Profit Mirage, arXiv 2510.07920; Look-Ahead-Bench, arXiv 2601.13770; Summoning the Oracle, arXiv 2605.24564). The point-in-time defaults and the memorization-risk flag on real-LLM replays stay exactly as strict as they are.
 - **Per-component attribution and cost awareness** (arXiv 2603.27539) are the instruments for judging additions; the paired harness and the per-run cost estimate exist for that reason.
+- **The OWASP Top 10 for LLM Applications (2026 edition)** maps onto this app's design: prompt injection leads the list (the P2.11 fences), sensitive information disclosure is second (keychain storage plus the P2.23 secrets-never-logged guarantee), excessive agency is third (the deterministic risk gate owns money; the LLM only summarizes), and unbounded consumption sixth (P2.18's token and retry budgets).
 - **Live arenas are where agent evaluation now happens** (Agent Market Arena, arXiv 2510.11695). The paper-trading loop is this project's private version of the same instrument.
 
 The momentum-score citations behind the discovery screen live on [Architecture](Architecture).
