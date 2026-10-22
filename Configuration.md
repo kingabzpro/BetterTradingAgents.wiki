@@ -56,9 +56,13 @@ LLM_MODEL_MANAGER=zai-org/GLM-5.3
 LLM_BASE_URL_MANAGER=https://your-glm-53-endpoint/v1
 ```
 
+### Per-agent models
+
+Each researcher and the judge can also override its role: `LLM_MODEL_TECHNICAL` (plus `_BASE_URL_` / `_API_KEY_`) applies to that one agent. Agents: `market`, `technical`, `fundamental`, `news`, `sentiment`, `forecast`, `judge`. Resolution is agent -> role -> global, so a single global LLM still covers everyone.
+
 ## LLM
 
-Any OpenAI-compatible endpoint.
+Any OpenAI-compatible endpoint (OpenAI, DeepSeek, OpenRouter, Z.AI, vLLM, Ollama...); if the provider rejects an output format, the app retries without it.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -73,6 +77,7 @@ Any OpenAI-compatible endpoint.
 | `LLM_BASE_URL_MANAGER` / `LLM_API_KEY_MANAGER` | global values | Optional endpoint/key just for the manager |
 | `LLM_MODEL_ANALYSTS` (+ `_BASE_URL_` / `_API_KEY_`) | global values | Per-role overrides for the 5 researchers |
 | `LLM_MODEL_DEBATE` (+ `_BASE_URL_` / `_API_KEY_`) | global values | Per-role overrides for the bull/bear debaters |
+| `LLM_MODEL_<AGENT>` (+ `_BASE_URL_` / `_API_KEY_`) | role values | Per-agent override (see Per-agent models above) |
 
 ## Market-data providers
 

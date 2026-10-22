@@ -17,6 +17,8 @@ Click a link, create the account, copy the API key it hands you, paste it in. Th
 
 Every one of those pages walks you through creating an account first if you don't have one; the key is a string like `sk-...` on the same screen.
 
+Any OpenAI-compatible endpoint works (the providers above, plus vLLM, Ollama, or your own server). Verified against `api.deepseek.com` 2026-10-22: `deepseek-flash` runs the full 10-agent crew; if an endpoint rejects an output format, the app retries without it.
+
 ## Which model? (our recommendations)
 
 Two jobs, two tastes. Picks below track the
