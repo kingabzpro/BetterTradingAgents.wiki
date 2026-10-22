@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-21. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-22. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 The plan lives in three drop-downs: **Complete** (what already works), **Ongoing** (started, not finished), and **Future** (planned, parked, and explicitly ruled out). Release gates and research anchors sit at the bottom.
 
@@ -94,18 +94,19 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 </details>
 
 <details>
-<summary><b>🔭 Future</b> - planned, parked, and ruled out (10 items)</summary>
+<summary><b>🔭 Future</b> - planned, parked, and ruled out (11 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
 | P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
-| P2.7 | Guided first-run onboarding | Planned |
+| P2.7 | Guided first-run onboarding, with the flow under test | Planned |
 | P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
 | P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.16 | Data breadth: FRED macro and insider transactions | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.18 | Bound runaway reasoning: max_tokens and a retry budget | Planned (2026-10-12, from the TradingAgents comparison) |
+| P2.20 | Desktop app for Windows and Linux | Planned (2026-10-22, owner-requested) |
 | P2.19 | Local Chronos-2 forecast provider: drop the metered TimeGPT dependency | Dormant (2026-10-13, owner call: no local forecasting in the app) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 
@@ -113,7 +114,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 
 **P1.14 TradingView analysis (future).** Explore adding TradingView technical analysis to each ticker's research: indicator summaries, timeframe-specific signals, and chart context, with the source, timestamp, and timeframe visible beside the evidence. Feed supported signals into the existing technical analyst and manager brief, and show agreement or disagreement with the app's own analysis. First verify supported integration options, data availability, licensing, and access requirements; select the smallest viable integration after that review. Keep it optional, retain the current technical analysis when unavailable, and evaluate whether it improves graded outcomes before expanding it. This is a future research item, not an implemented integration.
 
-**P2.7 Guided first-run onboarding.** Detect unconfigured providers from the settings snapshot, walk through key entry with live validation (a one-token LLM ping, an Alpaca account read), and end with a preflight checklist mirroring the autopilot gate ladder. Skippable, and built entirely on the P2.5 settings store.
+**P2.7 Guided first-run onboarding.** Detect unconfigured providers from the settings snapshot, walk through key entry with live validation (a one-token LLM ping, an Alpaca account read), and end with a preflight checklist mirroring the autopilot gate ladder. Skippable, and built entirely on the P2.5 settings store. Ships with its own check in the suite: a fresh profile walks the whole flow (detection, key entry against a stub, preflight result), so the onboarding is tested, not assumed.
 
 **P2.10 Performance pass (after P1.13).** History reads fully decode every saved run's results JSON through Pydantic on every call, and the market-regime context is downloaded four times per ticker per run with no cache. One pass: decode only the summary fields the listing needs (decision, error, cost, tokens) instead of validating whole StockAnalysis models, one shared "newest analysis for ticker" query with early exit for the previous-call lookups, TTL caches for index downloads and close series (SPY fetched once per run, not per ticker), a stable analysis cache key with eviction on insert, WAL mode plus busy_timeout on every SQLite connection (concurrent writes currently drop decision rows silently), one shared httpx client instead of a fresh one per provider call, and deferred yfinance/alpaca imports for faster startup.
 
@@ -126,6 +127,8 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 **P2.17 Resume an interrupted run from the last completed agent.** Interrupted runs are saved and reopenable, but a re-run re-executes every agent. Persist each agent's completed result as it lands and let a resume re-run only the missing or failed slots, so a long Max-depth run that fails at the manager does not repay for the six researchers it already finished. Reuse the durable `analysis_runs` row and the SSE replay, and clear the checkpoint once the run completes.
 
 **P2.18 Bound runaway reasoning: max_tokens and a retry budget.** A reasoning model that emits unbounded output can hang a run until the LLM timeout. Add `MAX_TOKENS` forwarded to every provider and a configurable `LLM_MAX_RETRIES`, alongside the existing JSON-mode/stream feature-detection and the 429/5xx backoff, so a runaway or a transient rate-limit burst is bounded instead of fatal. Default both to today's effective behaviour.
+
+**P2.20 Desktop app for Windows and Linux.** Ship the app as a native desktop application: one installer per platform, the server starts on launch, the UI opens in its own window, no terminal and no browser tab required. The FastAPI core, SQLite storage, and vanilla web UI stay unchanged (Product rules: keep the current stack); the work is the shell, packaging, and an update path, staying local-only. Start with a feasibility review of the smallest shell that covers both Windows and Linux without adding a frontend build step.
 
 #### Parked
 
