@@ -79,14 +79,16 @@ Parallel research (six analysts including market regime), a bull/bear debate tha
 | Item | Outcome | Where it stands |
 |---|---|---|
 | P2.2 | Deployment and operational hardening | In progress; first slice (P2.11, local safety) landed 2026-10-20 |
-| P2.4 | Auto-exit rules, bear-market brake, webhooks | In progress; the base landed, the three expansions remain |
+| P2.4 | Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks | In progress; the base landed, the five expansions remain |
 
 #### P2.2 Deployment and operational hardening
 
 The shared-deployment gate: migrations with tested rollback, owner isolation, backups, and operational metrics. Nothing ships shared before this is done. The local-safety slice shipped as P2.11 (socket-peer guard, base-URL validation, prompt fences, run ownership); the deployment-facing slices above are still open.
 
-#### P2.4 Autopilot expansion: auto-exit rules, bear-market brake, webhooks
+#### P2.4 Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks
 
+- Session cadence control: how often autopilot runs becomes a first-class in-app setting (from multiple sessions a day to weekly), adjustable without touching `.env`.
+- Portfolio budget: how much of the paper portfolio autopilot may deploy becomes a visible cap, a maximum share of equity plus a cash floor, enforced by the same deterministic risk gate as every other limit.
 - Auto-exit rules (no LLM): a price-only check evaluates every open position against stop-loss, take-profit, and max-hold rules, submitting exits through a guarded broker sibling; one exit attempt per position and reason per day.
 - Bear-market brake: when SPY sits below its 200-day average, sessions still research and still exit, but BUY submissions are recorded as braked.
 - Webhook notifications: one plain-text POST per finished session for users who want delivery without a browser tab (the browser-notification slice shipped in P2.6).
@@ -94,7 +96,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 </details>
 
 <details>
-<summary><b>🔭 Future</b> - planned, parked, and ruled out (11 items)</summary>
+<summary><b>🔭 Future</b> - planned, parked, and ruled out (13 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
@@ -107,6 +109,8 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 | P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.18 | Bound runaway reasoning: max_tokens and a retry budget | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.20 | Desktop app for Windows and Linux | Planned (2026-10-22, owner-requested) |
+| P2.21 | Layered decision memory: decay, scored retrieval, reflections | Planned (2026-10-22, owner-requested) |
+| P2.22 | Cross-platform security and secrets: Windows, macOS, Linux | Planned (2026-10-22, owner-requested) |
 | P2.19 | Local Chronos-2 forecast provider: drop the metered TimeGPT dependency | Dormant (2026-10-13, owner call: no local forecasting in the app) |
 | P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
 
@@ -129,6 +133,10 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 **P2.18 Bound runaway reasoning: max_tokens and a retry budget.** A reasoning model that emits unbounded output can hang a run until the LLM timeout. Add `MAX_TOKENS` forwarded to every provider and a configurable `LLM_MAX_RETRIES`, alongside the existing JSON-mode/stream feature-detection and the 429/5xx backoff, so a runaway or a transient rate-limit burst is bounded instead of fatal. Default both to today's effective behaviour.
 
 **P2.20 Desktop app for Windows and Linux.** Ship the app as a native desktop application: one installer per platform, the server starts on launch, the UI opens in its own window, no terminal and no browser tab required. The FastAPI core, SQLite storage, and vanilla web UI stay unchanged (Product rules: keep the current stack); the work is the shell, packaging, and an update path, staying local-only. Start with a feasibility review of the smallest shell that covers both Windows and Linux without adding a frontend build step.
+
+**P2.21 Layered decision memory: decay, scored retrieval, reflections.** Upgrade the lesson store into layered memory in the FinMem shape (arXiv 2311.13743). Short-term working memory holds this run's evidence; an intermediate layer holds recent graded calls; a deep layer holds lessons that survived repeated grading. Each layer carries its own decay rate, retrieval scores candidate memories by recency, relevance, and importance so the manager brief carries the few events that matter instead of everything, and a reflection written after each graded outcome explains what the evidence got wrong. Only reflections that keep proving out promote to the deep layer. Pure data and prompt work inside the existing memory module; no new dependencies.
+
+**P2.22 Cross-platform security and secrets: Windows, macOS, Linux.** Make security a property of the app on every OS, not just the Windows desktop path. Keys live in the OS keychain via keyring today, which maps to Windows Credential Manager, macOS Keychain, and Linux Secret Service, but headless Linux (servers, containers) often has no secret service available at all. Add a documented fallback for those environments (an encrypted secrets file or injected environment, clearly scoped, never committed), verify each backend end to end on all three operating systems, and run a general security pass over the whole surface (local bind and peer guards, header checks, the P2.2 deployment boundary) so key storage is one layer of the story rather than all of it.
 
 #### Parked
 
