@@ -11,7 +11,7 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 - Keep the current stack. FastAPI, SQLite, vanilla HTML/CSS/JS, and the installed dependencies cover the planned work.
 
 <details>
-<summary><b>✅ Complete</b> - everything shipped so far (34 items)</summary>
+<summary><b>✅ Complete</b> - everything shipped so far (35 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
@@ -45,6 +45,7 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 | P2.18 | Bound runaway reasoning: MAX_TOKENS cap + configurable retry budget | Done (2026-10-23) |
 | P2.12 | Simplify pass: dead code and duplication deleted | Done (2026-10-23) |
 | P2.7 | Guided first-run onboarding with live validation and preflight | Done (2026-10-23) |
+| - | Settings full-coverage check: every setting round-trips exactly, API and web UI | Done (2026-10-23, owner-requested off-roadmap) |
 | - | Incognito mode: market-only runs with no portfolio, no saving, no trading | Done (2026-10-04, user-requested off-roadmap) |
 | - | UI pass: one shared UI layer, decision-first results, real charts | Done (2026-10-12, user-requested off-roadmap) |
 | - | Autopilot candidate rotation: recent picks rest, held positions always lead the session | Done (2026-10-14, user-requested off-roadmap) |
@@ -79,6 +80,8 @@ Parallel research (six analysts including market regime), a bull/bear debate tha
 **P2.12 Simplify pass (done 2026-10-23).** The 2026-10-03 audit list, verified item by item before deletion: dead rebuttal branches in bull and bear (the debate judge replaced the round), `manager.to_result` (zero callers), the `DISPLAY` constant in all ten agent modules, `EQUITY_PERIODS`, `models.Signal`, and DEBATE_ROUNDS wording that still described a rebuttal round instead of the judge. Deduplicated: the byte-identical analyst `to_result` into shared `analyst_result` / `scored_result` builders, six identical SQLite `_connect` copies into `app/db.connect`, and hand-rolled Pearson correlation and log-linear OLS into `statistics.correlation` / `statistics.linear_regression`. Three audit items were skipped as no longer true: `revalidate_assets` became the documented asset-freshness mechanism, the AGENTS_BY_DEPTH counts are current (and asserted by check_backtest), and the JS helper duplication was already consolidated into ui.js. Net -120 lines.
 
 **P2.7 Guided first-run onboarding (done 2026-10-23).** `GET /api/onboarding` reports what a fresh profile is missing (the LLM key, the Alpaca paper keys, optional provider keys) plus a preflight checklist mirroring the autopilot gate ladder: Alpaca keys, the kill switch, the LLM, the autopilot toggle. The home page answers with a skippable Get-set-up card: key entry saves through the existing settings store (secrets to the OS keychain, applied live), Test buttons hit `/api/onboarding/validate/llm` (a capped one-token ping through a throwaway client, so the cached role LLMs stay untouched and the P2.11 base-URL guard still applies) and `/validate/alpaca` (a real paper-account read), and Skip records a flag row that Settings reset clears. The card disappears once both required keys exist. Verified by the new check_onboarding group (fresh profile, key entry against an in-memory keychain, stubbed validation, the ladder flipping green, dismissal and reset) and the browser smoke, which pre-dismisses the card so its keyboard scenarios keep walking the steady-state page.
+
+**Settings full-coverage check (done 2026-10-23, owner-requested).** Answers one question for the whole settings surface: did the change apply exactly, or is something missing? check_settings walks every field in the spec rather than samples: each non-secret field saves a probe inside its own bounds and must apply exactly (right value, right type) and read back exactly from the snapshot, a spec field missing from the payload fails, every secret saves and reports configured, and reset restores every field to its .env default. The browser smoke's settings-page scenario covers the web UI leg: every field a profile should render has its data-name input in the DOM (the Experimentation tab stays out until its master switch is on, and nothing extra appears), and a real save of an int and a bool through the page applies exactly what was typed.
 
 </details>
 
