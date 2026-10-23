@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-22. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-10-23. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 The plan lives in three drop-downs: **Complete** (what already works), **Ongoing** (started, not finished), and **Future** (planned, parked, and explicitly ruled out). Release gates and research anchors sit at the bottom.
 
@@ -11,7 +11,7 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 - Keep the current stack. FastAPI, SQLite, vanilla HTML/CSS/JS, and the installed dependencies cover the planned work.
 
 <details>
-<summary><b>✅ Complete</b> - everything shipped so far (31 items)</summary>
+<summary><b>✅ Complete</b> - everything shipped so far (34 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
@@ -42,6 +42,9 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 | P2.13 | Drawdown brake memory: equity high-water mark | Done (2026-10-20) |
 | P2.14 | Run speed: overlap the data phase, budget provider timeouts, time every agent | Done (2026-10-14) |
 | P2.15 | CI gate: offline checks and lint on every push | Done (2026-10-20) |
+| P2.18 | Bound runaway reasoning: MAX_TOKENS cap + configurable retry budget | Done (2026-10-23) |
+| P2.12 | Simplify pass: dead code and duplication deleted | Done (2026-10-23) |
+| P2.7 | Guided first-run onboarding with live validation and preflight | Done (2026-10-23) |
 | - | Incognito mode: market-only runs with no portfolio, no saving, no trading | Done (2026-10-04, user-requested off-roadmap) |
 | - | UI pass: one shared UI layer, decision-first results, real charts | Done (2026-10-12, user-requested off-roadmap) |
 | - | Autopilot candidate rotation: recent picks rest, held positions always lead the session | Done (2026-10-14, user-requested off-roadmap) |
@@ -49,7 +52,7 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 
 #### What shipped, in one breath
 
-Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty and as-filed SEC EDGAR fundamentals; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing; and a three-part UI pass: one shared UI layer with a drift-guard check suite, a decision-first results experience (verdict, evidence strength, and risk adjustments read at a glance), and real charts for price context, equity versus SPY, and the graded-call record. A hardening pass (2026-10-14) added broker reconciliation sweeps that settle crashed submissions and flag drift with an out-of-sync banner, serialized order guards with a wall-clock deadline on every run, and a scheduled settle pass that matures every due decision whether or not its ticker is analyzed again. A user-requested pass the same day gave autopilot sessions a rotating candidate shortlist (recently analyzed names rest) and put held positions first, so the session cap can never drop an open position's sell-or-hold check. A backtest pass (2026-10-21) added a one-knob-at-a-time mock sweep script (six arms, shared cache, holdout split) whose untouched test period ranked the Max roster clearly ahead of Fast, and fixed the paired-experiment machinery to compare per-decision net returns (matched alphas were zero by construction in long-only mode) and to survive being launched from the CLI at all.
+Parallel research (six analysts including market regime), a bull/bear debate that a neutral judge cross-examines at Max depth, and a risk-gated BUY/HOLD/SELL call with the full reasoning trail; every call graded against what the market actually did; walk-forward backtests with holdout honesty and as-filed SEC EDGAR fundamentals; search and export; Alpaca paper trading with scheduled autopilot sessions; in-app settings with OS-keychain secrets, applied live; browser notifications for finished sessions; incognito mode that runs the whole pipeline market-only and saves nothing; and a three-part UI pass: one shared UI layer with a drift-guard check suite, a decision-first results experience (verdict, evidence strength, and risk adjustments read at a glance), and real charts for price context, equity versus SPY, and the graded-call record. A hardening pass (2026-10-14) added broker reconciliation sweeps that settle crashed submissions and flag drift with an out-of-sync banner, serialized order guards with a wall-clock deadline on every run, and a scheduled settle pass that matures every due decision whether or not its ticker is analyzed again. A user-requested pass the same day gave autopilot sessions a rotating candidate shortlist (recently analyzed names rest) and put held positions first, so the session cap can never drop an open position's sell-or-hold check. A quick-wins pass (2026-10-23) bounded runaway LLM reasoning (MAX_TOKENS plus a configurable retry budget), gave autopilot a deployment budget, a bear-market brake, and a per-session webhook, deleted ~120 lines of verified-dead code, and added a skippable first-run Get-set-up card with live key validation and a preflight checklist. A backtest pass (2026-10-21) added a one-knob-at-a-time mock sweep script (six arms, shared cache, holdout split) whose untouched test period ranked the Max roster clearly ahead of Fast, and fixed the paired-experiment machinery to compare per-decision net returns (matched alphas were zero by construction in long-only mode) and to survive being launched from the CLI at all.
 
 #### Item details
 
@@ -71,6 +74,12 @@ Parallel research (six analysts including market regime), a bull/bear debate tha
 
 **P2.15 CI gate: offline checks and lint on every push (done 2026-10-20).** Shipped as `.github/workflows/ci.yml` plus the plumbing it needs. Every push to main and every pull request runs, on Python 3.12 and 3.13 from a lockfile-frozen clean install: `ruff` (the default E4/E7/E9/F selection, pinned in pyproject so local and CI agree; the 16 pre-existing violations it surfaced are fixed) and the offline check suite. The runner gained `uv run test offline`: every check except the browser smoke, which needs a system Chromium and flakes often enough that a gate including it would cry wolf; `uv run test all` still runs everything for the local ship gate. `scripts/check_imports.py` joined the suite as the clean-install smoke: it imports all app modules, so a dependency used by an import but missing from pyproject fails in CI's bare environment, where nothing is installed by accident. Standing it up immediately caught one latent hermeticity bug: check_analysis_cache never created the tables its what-changed lookup reads, so it only passed where a developer's portfolio.db already existed; it now runs on a temp DB it initializes itself.
 
+**P2.18 Bound runaway reasoning: MAX_TOKENS cap + configurable retry budget (done 2026-10-23).** Shipped as two settings on the LLM endpoint, both defaulting to today's behaviour. `MAX_TOKENS` is forwarded to every provider through the one CrewAI client builder that all roles, per-agent overrides, and the chat share (0 = the provider's own default), so a reasoning model that would ramble until the timeout is capped at the wire. `LLM_MAX_RETRIES` makes the smart-retry budget a setting: the default 2 keeps today's wait-and-retry ladder for 429/5xx and the one corrective retry for malformed output, 0 fails fast, and the backoff steps extend (1s, 4s, 16s, capped 60s) when the budget grows. Both are live-editable in Settings. Verified by new sections in check_llm_reliability (the cap reaches the built client; retries=0 kills the rate-limit retry).
+
+**P2.12 Simplify pass (done 2026-10-23).** The 2026-10-03 audit list, verified item by item before deletion: dead rebuttal branches in bull and bear (the debate judge replaced the round), `manager.to_result` (zero callers), the `DISPLAY` constant in all ten agent modules, `EQUITY_PERIODS`, `models.Signal`, and DEBATE_ROUNDS wording that still described a rebuttal round instead of the judge. Deduplicated: the byte-identical analyst `to_result` into shared `analyst_result` / `scored_result` builders, six identical SQLite `_connect` copies into `app/db.connect`, and hand-rolled Pearson correlation and log-linear OLS into `statistics.correlation` / `statistics.linear_regression`. Three audit items were skipped as no longer true: `revalidate_assets` became the documented asset-freshness mechanism, the AGENTS_BY_DEPTH counts are current (and asserted by check_backtest), and the JS helper duplication was already consolidated into ui.js. Net -120 lines.
+
+**P2.7 Guided first-run onboarding (done 2026-10-23).** `GET /api/onboarding` reports what a fresh profile is missing (the LLM key, the Alpaca paper keys, optional provider keys) plus a preflight checklist mirroring the autopilot gate ladder: Alpaca keys, the kill switch, the LLM, the autopilot toggle. The home page answers with a skippable Get-set-up card: key entry saves through the existing settings store (secrets to the OS keychain, applied live), Test buttons hit `/api/onboarding/validate/llm` (a capped one-token ping through a throwaway client, so the cached role LLMs stay untouched and the P2.11 base-URL guard still applies) and `/validate/alpaca` (a real paper-account read), and Skip records a flag row that Settings reset clears. The card disappears once both required keys exist. Verified by the new check_onboarding group (fresh profile, key entry against an in-memory keychain, stubbed validation, the ladder flipping green, dismissal and reset) and the browser smoke, which pre-dismisses the card so its keyboard scenarios keep walking the steady-state page.
+
 </details>
 
 <details>
@@ -79,7 +88,7 @@ Parallel research (six analysts including market regime), a bull/bear debate tha
 | Item | Outcome | Where it stands |
 |---|---|---|
 | P2.2 | Deployment and operational hardening | In progress; first slice (P2.11, local safety) landed 2026-10-20 |
-| P2.4 | Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks | In progress; the base landed, the five expansions remain |
+| P2.4 | Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks | In progress; budget, bear-market brake, and webhooks landed 2026-10-23 (cadence was already the interval setting); auto-exit rules remain |
 
 #### P2.2 Deployment and operational hardening
 
@@ -87,27 +96,24 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 
 #### P2.4 Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks
 
-- Session cadence control: how often autopilot runs becomes a first-class in-app setting (from multiple sessions a day to weekly), adjustable without touching `.env`.
-- Portfolio budget: how much of the paper portfolio autopilot may deploy becomes a visible cap, a maximum share of equity plus a cash floor, enforced by the same deterministic risk gate as every other limit.
-- Auto-exit rules (no LLM): a price-only check evaluates every open position against stop-loss, take-profit, and max-hold rules, submitting exits through a guarded broker sibling; one exit attempt per position and reason per day.
-- Bear-market brake: when SPY sits below its 200-day average, sessions still research and still exit, but BUY submissions are recorded as braked.
-- Webhook notifications: one plain-text POST per finished session for users who want delivery without a browser tab (the browser-notification slice shipped in P2.6).
+- Session cadence control: already shipped - the minutes-between-sessions setting is live-editable in-app (15 minutes to a week), no `.env` touch needed.
+- Portfolio budget (done 2026-10-23): BUYs stop once autopilot's net deployed notional (its non-rejected buys minus its filled sells, attributed through the automation-owned runs) passes `AUTOMATION_MAX_DEPLOYED_PCT` of equity, and never take cash below `AUTOMATION_CASH_FLOOR_PCT`; defaults 1.0 / 0.0 leave only the global risk gate.
+- Auto-exit rules (no LLM, still open): a price-only check evaluates every open position against stop-loss, take-profit, and max-hold rules, submitting exits through a guarded broker sibling; one exit attempt per position and reason per day.
+- Bear-market brake (done 2026-10-23): when SPY sits below its 200-day average (one read per session; unknown data fails open), sessions still research and still exit, but BUY submissions are recorded as braked.
+- Webhook notifications (done 2026-10-23): one plain-text POST per finished session to `WEBHOOK_URL` (best-effort, never fails the session); the browser-notification slice shipped in P2.6.
 
 </details>
 
 <details>
-<summary><b>🔭 Future</b> - planned, parked, and ruled out (14 items)</summary>
+<summary><b>🔭 Future</b> - planned, parked, and ruled out (11 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
 | P1.14 | TradingView analysis as optional research evidence | Future (feasibility review first) |
-| P2.7 | Guided first-run onboarding, with the flow under test | Planned |
 | P2.10 | Performance pass: history decode, caches, SQLite | Planned (2026-10-03 audit) |
-| P2.12 | Simplify pass: dead code and duplication | Planned (2026-10-03 audit) |
 | P1.16 | Regional benchmarks and multi-market tickers | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.16 | Data breadth: FRED macro and insider transactions | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.17 | Resume an interrupted run from the last completed agent | Planned (2026-10-12, from the TradingAgents comparison) |
-| P2.18 | Bound runaway reasoning: max_tokens and a retry budget | Planned (2026-10-12, from the TradingAgents comparison) |
 | P2.20 | Desktop app for Windows and Linux | Planned (2026-10-22, owner-requested) |
 | P2.21 | Layered decision memory: decay, scored retrieval, reflections | Planned (2026-10-22, owner-requested) |
 | P2.22 | Cross-platform security and secrets: Windows, macOS, Linux | Planned (2026-10-22, owner-requested) |
@@ -119,19 +125,13 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 
 **P1.14 TradingView analysis (future).** Explore adding TradingView technical analysis to each ticker's research: indicator summaries, timeframe-specific signals, and chart context, with the source, timestamp, and timeframe visible beside the evidence. Feed supported signals into the existing technical analyst and manager brief, and show agreement or disagreement with the app's own analysis. First verify supported integration options, data availability, licensing, and access requirements; select the smallest viable integration after that review. Keep it optional, retain the current technical analysis when unavailable, and evaluate whether it improves graded outcomes before expanding it. This is a future research item, not an implemented integration.
 
-**P2.7 Guided first-run onboarding.** Detect unconfigured providers from the settings snapshot, walk through key entry with live validation (a one-token LLM ping, an Alpaca account read), and end with a preflight checklist mirroring the autopilot gate ladder. Skippable, and built entirely on the P2.5 settings store. Ships with its own check in the suite: a fresh profile walks the whole flow (detection, key entry against a stub, preflight result), so the onboarding is tested, not assumed.
-
 **P2.10 Performance pass (after P1.13).** History reads fully decode every saved run's results JSON through Pydantic on every call, and the market-regime context is downloaded four times per ticker per run with no cache. One pass: decode only the summary fields the listing needs (decision, error, cost, tokens) instead of validating whole StockAnalysis models, one shared "newest analysis for ticker" query with early exit for the previous-call lookups, TTL caches for index downloads and close series (SPY fetched once per run, not per ticker), a stable analysis cache key with eviction on insert, WAL mode plus busy_timeout on every SQLite connection (concurrent writes currently drop decision rows silently), one shared httpx client instead of a fresh one per provider call, and deferred yfinance/alpaca imports for faster startup.
-
-**P2.12 Simplify pass (after P1.13).** About 400 lines of dead and duplicated code from the same audit: dead rebuttal branches in bull and bear (the judge replaced the round), the redundant revalidate_assets middleware, manager.to_result with zero callers, unread constants (DISPLAY in all ten agent modules, EQUITY_PERIODS, models.Signal, the stale AGENTS_BY_DEPTH counts), the byte-identical to_result across the six analysts, the six copies of the sqlite _connect helper, hand-rolled correlation and OLS that the statistics module ships, and page bundles that re-implement util.js helpers instead of importing them.
 
 **P1.16 Regional benchmarks and multi-market tickers.** Alpha is graded against SPY everywhere (`app/memory.py`, `scripts/benchmark.py`, `app/accuracy.py`), which is wrong for any non-US listing and adds FX drift to the scorecard. Add a benchmark resolver (exchange suffix -> regional index, e.g. `^NSEI`, `^N225`, `^HSI`, `^FTSE`, `^GSPTSE`, `^AXJO`, `^BSESN`) and route memory, accuracy, and the benchmark script through it; make the benchmark configurable even for US-only use. Pair with exchange-suffixed ticker support so Hong Kong, Tokyo, London, India, A-share, and crypto tickers resolve and benchmark correctly. Do not promote any multi-market result until the P1.2 holdout harness can score it.
 
 **P2.16 Data breadth: FRED macro and insider transactions.** The market-regime analyst reads indices, VIX, and the 10-year yield only, and the fundamental analyst sees a metrics snapshot. Add a keyless FRED macro vendor (CPI, policy rate, unemployment) as news/market input and an insider-transactions input for the fundamental analyst, each optional and degrading to today's behaviour when unavailable. Both are current-vintage by nature; a replay must withhold them rather than leak later prints.
 
 **P2.17 Resume an interrupted run from the last completed agent.** Interrupted runs are saved and reopenable, but a re-run re-executes every agent. Persist each agent's completed result as it lands and let a resume re-run only the missing or failed slots, so a long Max-depth run that fails at the manager does not repay for the six researchers it already finished. Reuse the durable `analysis_runs` row and the SSE replay, and clear the checkpoint once the run completes.
-
-**P2.18 Bound runaway reasoning: max_tokens and a retry budget.** A reasoning model that emits unbounded output can hang a run until the LLM timeout. Add `MAX_TOKENS` forwarded to every provider and a configurable `LLM_MAX_RETRIES`, alongside the existing JSON-mode/stream feature-detection and the 429/5xx backoff, so a runaway or a transient rate-limit burst is bounded instead of fatal. Default both to today's effective behaviour.
 
 **P2.20 Desktop app for Windows and Linux.** Ship the app as a native desktop application: one installer per platform, the server starts on launch, the UI opens in its own window, no terminal and no browser tab required. The FastAPI core, SQLite storage, and vanilla web UI stay unchanged (Product rules: keep the current stack); the work is the shell, packaging, and an update path, staying local-only. Start with a feasibility review of the smallest shell that covers both Windows and Linux without adding a frontend build step.
 

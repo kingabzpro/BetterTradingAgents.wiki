@@ -6,7 +6,7 @@ Screen-by-screen walkthrough of the app. New here? This is the whole first run:
 4. Ask the manager a follow-up question in the chat.
 5. Optional: add your Alpaca paper keys on the Settings page and the calls become simulated orders.
 
-Need a key first? [Providers](Providers) has the sign-up links. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
+Need a key first? A **Get set up** card on the home page walks a fresh profile through the LLM and Alpaca paper keys with a live Test button and a preflight checklist (it disappears once both keys exist, and Skip dismisses it). [Providers](Providers) has the sign-up links. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
 
 ![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/home.png)
 
@@ -71,7 +71,10 @@ With paper trading configured, the Trades page offers an **Automated trading ses
 - Held positions lead the session, so the session ticker cap can only ever drop a rotating candidate, never an open position that still needs its sell-or-hold decision.
 - BUYs need at least `AUTOMATION_MIN_CONFIDENCE` final (risk-gated) confidence, are sized by the risk gate's suggested size, and are skipped for tickers already held (autopilot never adds to a position). SELLs exit held positions when the manager says so.
 - Every order goes through the same guarded broker path as a manual click, so the kill switch, per-order and daily caps, and decision-freshness checks still apply. Sessions never trade mock decisions, and scheduled sessions only run while the market is open (a manual "Run session now" may trade a closed market; those orders queue for the next open).
-- Sessions are recorded on the card with their decisions and orders, and each links to its analysis run. The toggle is persisted (it survives restarts) and seeded from `AUTOMATION_ENABLED` on first boot; interval, candidate count, candidate cooldown, confidence bar, outlook, depth, and sells are editable on the Settings page and in [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example).
+- A portfolio budget bounds autopilot: BUYs stop once its net deployed notional passes `AUTOMATION_MAX_DEPLOYED_PCT` of equity or would take cash below `AUTOMATION_CASH_FLOOR_PCT` (defaults leave only the global risk gate).
+- A bear-market brake is always on: while SPY sits below its 200-day average, sessions still research and still exit, but BUY submissions are recorded as braked on the session card.
+- Set `WEBHOOK_URL` (Settings, Autopilot) and every finished session POSTs one plain-text summary (decisions, orders, or the failure) to that URL.
+- Sessions are recorded on the card with their decisions and orders, and each links to its analysis run. The toggle is persisted (it survives restarts) and seeded from `AUTOMATION_ENABLED` on first boot; interval, candidate count, candidate cooldown, confidence bar, outlook, depth, sells, the deployment budget, the cash floor, and the webhook URL are editable on the Settings page and in [`.env.example`](https://github.com/kingabzpro/BetterTradingAgents/blob/main/.env.example).
 
 ## Desktop notifications
 

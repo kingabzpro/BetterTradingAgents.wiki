@@ -71,6 +71,8 @@ Any OpenAI-compatible endpoint (OpenAI, DeepSeek, OpenRouter, Z.AI, vLLM, Ollama
 | `LLM_MODEL` | `gpt-6-luna` | Model used by every agent without a per-role override |
 | `LLM_TEMPERATURE` | `0.2` | Sampling temperature |
 | `LLM_TIMEOUT_SECONDS` | `90` | Timeout for each agent call |
+| `MAX_TOKENS` | `0` | Cap on a single response's tokens, forwarded to every provider; `0` = the provider default |
+| `LLM_MAX_RETRIES` | `2` | Smart retries per call after rate limits / server errors / malformed output; `0` = fail fast |
 | `LLM_REASONING_EFFORT` | Not set | Optional provider-specific reasoning effort (e.g. `none`/`low` for GLM) |
 | `LLM_PRICE_IN` / `LLM_PRICE_OUT` | `0` | Cost-estimate override in USD per 1M input/output tokens for every role (custom/proxied pricing); `0` uses the built-in list-price table in `app/cost.py` |
 | `LLM_MODEL_MANAGER` | `LLM_MODEL` | Per-role model for the final BUY/HOLD/SELL call |
@@ -134,7 +136,7 @@ base-url override exists.
 
 ## Autopilot sessions
 
-Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. Each session always re-checks every held position (sell-or-hold) first, then fills the rest of the session from the market scan, skipping names it analyzed in the last few days so the shortlist rotates instead of repeating for weeks. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Full behavior in [Usage](Usage).
+Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. Each session always re-checks every held position (sell-or-hold) first, then fills the rest of the session from the market scan, skipping names it analyzed in the last few days so the shortlist rotates instead of repeating for weeks. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Three deterministic brakes ride on every session: the deployment budget and cash floor above, a bear-market brake (while SPY sits below its 200-day average, BUYs are recorded as braked; research and exits continue), and the session webhook. Full behavior in [Usage](Usage).
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -147,6 +149,9 @@ Automated paper-trading sessions scan the market, add held tickers, run the full
 | `AUTOMATION_DEPTH` | `pro` | Session depth: `fast`, `pro`, or `max` (legacy names `medium`/`expert` still accepted) |
 | `AUTOMATION_ALLOW_SELLS` | `1` | A SELL decision exits the held position |
 | `AUTOMATION_SESSION_TIMEOUT_MINUTES` | `40` | A session longer than this is cancelled and recorded as failed |
+| `AUTOMATION_MAX_DEPLOYED_PCT` | `1.0` | Autopilot budget: BUYs stop once its net deployed notional (its non-rejected buys minus its filled sells) passes this share of equity |
+| `AUTOMATION_CASH_FLOOR_PCT` | `0.0` | Autopilot BUYs never take cash below this share of equity |
+| `WEBHOOK_URL` | Not set | One plain-text POST per finished session (completed or failed); best-effort, a webhook failure never fails the session |
 
 ## Risk gate
 

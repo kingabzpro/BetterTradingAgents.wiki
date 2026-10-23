@@ -29,7 +29,7 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_run_history.py` | Durable run history: save/restore, owner scoping, indexes |
 | `check_run_speed.py` | Run pipeline speed (P2.14): forecast overlap, news-fallback gating, market-context cache, provider timeout caps, stage timings on a full offline replay |
 | `check_setup_wizard.py` | The setup wizard: preset, mock, and merge paths; key never leaks into output |
-| `check_llm_reliability.py` | Per-role LLMs, failure classification, retry paths |
+| `check_llm_reliability.py` | Per-role LLMs, failure classification, retry paths, runaway bounds (max tokens, configurable retry budget) |
 | `check_analysis_cache.py` | The one-hour analysis cache |
 | `check_changes.py` | The What-changed diff engine: deterministic lines, attach, previous-call lookup; price-history endpoint |
 | `check_accuracy.py` | The accuracy report engine: verdict rule, grading, aggregates, pending counts, outcome persistence, script rendering |
@@ -37,7 +37,8 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_search_export.py` | Runs/portfolio filtering, print brief, JSON and CSV exports |
 | `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |
-| `check_automation.py` | Autopilot sessions: gate ladder, discovery + held merge, decision-to-order gating, timeouts, skip recording (fake broker, discovery, and run store) |
+| `check_automation.py` | Autopilot sessions: gate ladder, discovery + held merge, decision-to-order gating, timeouts, skip recording, bear-market brake, deployment budget + cash floor, session webhook (fake broker, discovery, and run store) |
+| `check_onboarding.py` | First-run onboarding: fresh-profile detection, key entry via the settings store against an in-memory keychain, live validation endpoints (stubbed), preflight ladder, dismissal and reset |
 | `check_broker_sync.py` | Broker reconciliation (P2.3): startup sweep settles pending/unknown rows, partial fills sync, drift check + `/api/broker/sync`, sweep-failure recording, classified read retries (fake client, zero broker calls) |
 | `check_settings.py` | Settings store and API: masking, keychain round-trip, clamps and choices, blank-secret-means-unchanged, reset, keychain fallback, drive-by guard (fake keyring) |
 | `check_manager_reasoning.py` | Per-role reasoning-effort overrides reach the actual provider requests |
