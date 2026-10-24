@@ -6,7 +6,7 @@ Screen-by-screen walkthrough of the app. New here? This is the whole first run:
 4. Ask the manager a follow-up question in the chat.
 5. Optional: add your Alpaca paper keys on the Settings page and the calls become simulated orders.
 
-Need a key first? Run `uv run setup`: the interactive wizard walks you through picking a provider and pasting the LLM and paper-trading keys, then tests them. [Providers](Providers) has the sign-up links. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
+Need a key first? Run `uv run setup`: an arrow-key wizard walks the whole setup - LLM provider, web search/scraping (Olostep), forecasting (Bako hosted or the built-in local model), market data (Finnhub or yfinance-only), and Alpaca paper keys - detects keys you already saved, live-tests every integration before it can save, and ends with a go-back-and-change summary. [Providers](Providers) has the sign-up links. The terminal stays quiet by default; set `TERMINAL_LOGGING=1` in `.env` for the INFO trail and request lines. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
 
 ![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/home.png)
 
