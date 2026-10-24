@@ -12,11 +12,23 @@ Need a key first? Run `uv run setup`: an arrow-key wizard picks the LLM provider
 
 ## Run your first analysis
 
-Open the app, add tickers such as `NVDA, AMD, META` (one at a time, paste several at once, or use the quick-add chips, up to 5), pick your outlook (**Day trading**, **Short term**, or **Long term**) and depth (**Fast** = 3 agents: technical + forecast + manager, no debate · **Pro** = 7 agents: market, technical, news and forecast researchers, then bull/bear and the manager · **Max** = 10 agents: all six researchers plus the debate judge), then select **Analyze Stocks**. The outlook is sent to every agent, so they all weigh evidence for the horizon you actually trade, and it sets that horizon end to end: the statistical forecast, the risk gate noise band, and the later grading window all follow it (the next session for day trading, five trading days for short term, about a month for long term). The depth trades thoroughness for speed.
+Open the app, add tickers such as `NVDA, AMD, META` (one at a time, paste several at once, or use the quick-add chips, up to 5), pick your outlook (**Day trading**, **Short term**, or **Long term**) and depth (**Fast** = 3 agents: technical + forecast + manager, no debate · **Pro** = 7 agents: market, technical, news and forecast researchers, then bull/bear and the manager · **Max** = 10 agents: all six researchers plus the debate judge), then select **Analyze Stocks**. The outlook is sent to every agent, so they all weigh evidence for the horizon you actually trade, and it sets that horizon end to end: the statistical forecast, the risk gate noise band, and the later grading window all follow it (the next session for day trading, five trading days for short term, about a quarter for long term). The depth trades thoroughness for speed.
 
 Watch each agent move from waiting to running to complete, grouped under **Research**, **Debate**, and **Decision** stage headers, with a progress bar per ticker. If an agent fails, its slot says so and the manager still makes a call on the inputs that survived.
 
 ![Live agent progress](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/live-analysis.png)
+
+## What a run costs
+
+The only paid prerequisite is an LLM key: every data provider has a free tier, yfinance needs no key at all, and mock mode (no LLM key) is free. Typical cost **per ticker** with DeepSeek V4.1 Flash, the app's own estimate from recorded token usage at DeepSeek peak list prices ($0.30 input / $1.20 output per 1M tokens):
+
+| Depth | Agents | Per ticker (DeepSeek V4.1 Flash) |
+|---|---|---|
+| Fast | 3 (technical, forecast, manager) | ~$0.02 |
+| Pro | 7 (4 researchers, bull/bear, manager) | ~$0.04 |
+| Max | 10 (all six researchers, bull/bear, judge, manager) | ~$0.07 |
+
+The Max figure is the median of 88 real Max runs on DeepSeek Flash; Fast and Pro scale down by agent count. Sessions vary with how much news and fundamentals the researchers read (the observed Max range ran $0.04 to $0.34 a ticker), DeepSeek off-peak hours halve the DeepSeek price, and provider discounts or self-hosted endpoints (vLLM, llama.cpp) can take the bill to zero. Every finished run prints its own cost estimate next to the stage timings, so you always see what your model and depth actually cost - and with a costlier model the same table scales linearly with its per-token prices.
 
 ## Read the results
 
