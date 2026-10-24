@@ -16,7 +16,7 @@ Each check runs in its own subprocess because several set environment variables 
 |---|---|
 | `check_quick_wins.py` | Indicators, forecast normalizers (Bako), portfolio accounting + migration, risk gate |
 | `check_risk.py` | The risk gate, plus a full mock-mode analysis end-to-end (needs network for market data) |
-| `check_sentiment.py` | The sentiment analyst: thin-volume brake, provenance, hermetic e2e |
+| `check_sentiment.py` | The sentiment analyst: thin-volume brake, crowd-proxy math and reading, provenance, hermetic e2e |
 | `check_streaming.py` | The live reasoning stream: sink, caps, transient events, e2e |
 | `check_chat.py` | The manager chat: dossier, validation, mock + history fallback |
 | `check_decision_brief.py` | The decision brief: staleness by outlook, coverage, gate change |

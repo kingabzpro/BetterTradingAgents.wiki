@@ -49,7 +49,7 @@ Put the fast one in `LLM_MODEL` and the strong one in `LLM_MODEL_MANAGER` (Setti
 
 ## The data and paper-trading keys (required)
 
-These are not nice-to-haves: Finnhub, Olostep, and Bako feed the analysts, and Alpaca is what turns decisions into simulated trades. All four are free to start.
+These keys make every analyst sharper, but none are required: with only an LLM key, all six agents still get real input from yfinance plus deterministic Python math (yfinance fundamentals and news, a price/volume crowd proxy for sentiment, a local trend-fit forecast). When present, Finnhub, Olostep, and Bako feed the analysts, and Alpaca turns decisions into simulated trades. All four are free to start.
 
 | Key | Click here to sign up | What it unlocks |
 |---|---|---|

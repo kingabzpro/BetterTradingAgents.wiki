@@ -68,7 +68,7 @@ Each analysis includes a five-trading-day price forecast from Bako (TimesFM on V
 
 ## Social sentiment
 
-The Sentiment Analyst runs a site-restricted search over Reddit and StockTwits and weighs the crowd skeptically. Honesty about thin data is built in: fewer than three posts reads as neutral with low confidence, never as a signal, and results link the underlying threads. Backtests have no point-in-time social archive, so replays run with the honest neutral instead of leaking present-day chatter into past dates.
+The Sentiment Analyst runs a site-restricted search over Reddit and StockTwits and weighs the crowd skeptically. Honesty about thin data is built in: fewer than three posts reads as neutral with low confidence, never as a signal, and results link the underlying threads. When no social source is configured at all (LLM-only installs), the agent instead reads a deterministic crowd proxy computed from the same yfinance data: 5-day and 21-day momentum, relative volume, and distance from the 6-month high, labeled in the run as a proxy rather than real chatter. Backtests have no point-in-time social archive, so replays run with the honest neutral (never the live-path proxy, keeping replayed decisions identical) instead of leaking present-day chatter into past dates.
 
 ## Decision memory
 
