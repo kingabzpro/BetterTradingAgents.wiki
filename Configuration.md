@@ -89,8 +89,7 @@ All optional; each has a built-in fallback.
 |---|---|---|
 | `FINNHUB_API_KEY` | Not set | Company profiles, fundamentals, and news; falls back to yfinance |
 | `OLOSTEP_API_KEY` | Not set | News search/scraping fallback and Reddit/StockTwits sentiment search |
-| `NIXTLA_API_KEY` | Not set | Nixtla TimeGPT 5-day forecast; falls back to the next hosted provider |
-| `BAKO_API_KEY` | Not set | Bako hosted TimesFM 5-day forecast (per-symbol predictions), used when TimeGPT is unavailable; falls back to the local trend model |
+| `BAKO_API_KEY` | Not set | Bako hosted TimesFM 5-day forecast (per-symbol predictions); falls back to the local trend model |
 | `SEC_EDGAR_USER_AGENT` | Not set | Contact string sent to SEC EDGAR when replaying as-filed fundamentals in backtests; a project default is used unless set |
 
 ## Analysis

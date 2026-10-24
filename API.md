@@ -52,7 +52,7 @@ Each ticker's entry in `GET /api/runs/{run_id}` (and in the `ticker_completed` S
 
 **Forecast**
 
-- `forecast_price_5d`, `forecast_change_5d_pct`, `forecast_method` (`timegpt-1` or the local trend fit).
+- `forecast_price_5d`, `forecast_change_5d_pct`, `forecast_method` (`bako-timesfm`, the local trend fit, or `timegpt-1` on runs saved before the TimeGPT removal).
 - `forecast_band_pct`: the ±1σ five-day move implied by the stock's own volatility, and `forecast_z`: the forecast as a multiple of that band. The manager prompt and the risk gate both consume this assessment.
 
 **Evidence**
