@@ -56,7 +56,7 @@ These are not nice-to-haves: Finnhub, Olostep, and Nixtla feed the analysts, and
 | [Finnhub](https://finnhub.io/register) | straight to the free registration | Company fundamentals and news (falls back to yfinance without it) |
 | [Olostep](https://www.olostep.com/) | homepage, then **Sign up**; free credits to start | Reddit and StockTwits sentiment, plus a news-search fallback |
 | [Nixtla TimeGPT](https://dashboard.nixtla.io/) | straight to the dashboard login/signup, free credits included | A 5-day AI price forecast (falls back to a local trend model) |
-| [TSFM.ai](https://tsfm.ai) | homepage, then **Sign up** and mint a key under Account, API Keys | Hosted Chronos-2 time-series forecast; used when TimeGPT is unavailable. Free credits on signup |
+| [Bako](https://bako.co) | homepage, then **Sign up**; the key appears in your dashboard immediately | Hosted TimesFM price predictions (up to 100 days, refreshed daily); used when TimeGPT is unavailable. Free plan: 100 calls/day |
 | [Alpaca paper](https://app.alpaca.markets/signup) | straight to the free account signup | Turns decisions into simulated orders and makes the Trades page live. Your API keys are in the **paper trading** section of the dashboard |
 
 ## Pasting the keys in

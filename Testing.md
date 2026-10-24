@@ -14,7 +14,7 @@ Each check runs in its own subprocess because several set environment variables 
 
 | Script | What it verifies |
 |---|---|
-| `check_quick_wins.py` | Indicators, forecast normalizers (TimeGPT + TSFM/Chronos-2), portfolio accounting + migration, risk gate |
+| `check_quick_wins.py` | Indicators, forecast normalizers (TimeGPT + Bako), portfolio accounting + migration, risk gate |
 | `check_risk.py` | The risk gate, plus a full mock-mode analysis end-to-end (needs network for market data) |
 | `check_sentiment.py` | The sentiment analyst: thin-volume brake, provenance, hermetic e2e |
 | `check_streaming.py` | The live reasoning stream: sink, caps, transient events, e2e |
