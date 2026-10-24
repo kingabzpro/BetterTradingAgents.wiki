@@ -6,7 +6,7 @@ Screen-by-screen walkthrough of the app. New here? This is the whole first run:
 4. Ask the manager a follow-up question in the chat.
 5. Optional: add your Alpaca paper keys on the Settings page and the calls become simulated orders.
 
-Need a key first? A **Get set up** card on the home page walks a fresh profile through the LLM and Alpaca paper keys with a live Test button and a preflight checklist (it disappears once both keys exist, and Skip dismisses it). [Providers](Providers) has the sign-up links. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
+Need a key first? Run `uv run setup`: the interactive wizard walks you through picking a provider and pasting the LLM and paper-trading keys, then tests them. [Providers](Providers) has the sign-up links. Now the details: The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and the quick start; this page covers day-to-day use in detail.
 
 ![Home screen](https://raw.githubusercontent.com/kingabzpro/BetterTradingAgents/main/static/screenshots/home.png)
 

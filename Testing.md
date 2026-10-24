@@ -38,7 +38,6 @@ Each check runs in its own subprocess because several set environment variables 
 | `check_paper_trading.py` | Alpaca paper adapter: connection, submission guards, idempotency, performance (fake client, zero broker calls) |
 | `check_memory.py` | Decision memory: recording, grading, reflections |
 | `check_automation.py` | Autopilot sessions: gate ladder, discovery + held merge, decision-to-order gating, timeouts, skip recording, bear-market brake, deployment budget + cash floor, session webhook (fake broker, discovery, and run store) |
-| `check_onboarding.py` | First-run onboarding: fresh-profile detection, key entry via the settings store against an in-memory keychain, live validation endpoints (stubbed), preflight ladder, dismissal and reset |
 | `check_broker_sync.py` | Broker reconciliation (P2.3): startup sweep settles pending/unknown rows, partial fills sync, drift check + `/api/broker/sync`, sweep-failure recording, classified read retries (fake client, zero broker calls) |
 | `check_settings.py` | Settings store and API: masking, keychain fallback, validation, reset, plus a full-spec round-trip (every field saves exactly, nothing missing) and the localhost drive-by guard |
 | `check_manager_reasoning.py` | Per-role reasoning-effort overrides reach the actual provider requests |
