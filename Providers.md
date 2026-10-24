@@ -49,12 +49,12 @@ Put the fast one in `LLM_MODEL` and the strong one in `LLM_MODEL_MANAGER` (Setti
 
 ## The data and paper-trading keys (required)
 
-These keys make every analyst sharper, but none are required: with only an LLM key, all six agents still get real input from yfinance plus deterministic Python math (yfinance fundamentals and news, a price/volume crowd proxy for sentiment, a local trend-fit forecast). When present, Finnhub, Olostep, and Bako feed the analysts, and Alpaca turns decisions into simulated trades. All four are free to start.
+These keys make every analyst sharper, but none are required: with only an LLM key, all six agents still get real input from yfinance plus deterministic Python math (yfinance fundamentals and news, a price/volume crowd proxy for sentiment, a local statistical forecast). When present, Finnhub, Olostep, and Bako feed the analysts, and Alpaca turns decisions into simulated trades; news falls back Finnhub → Olostep web search → yfinance. All four are free to start.
 
 | Key | Click here to sign up | What it unlocks |
 |---|---|---|
 | [Finnhub](https://finnhub.io/register) | straight to the free registration | Company fundamentals and news (falls back to yfinance without it) |
-| [Olostep](https://www.olostep.com/) | homepage, then **Sign up**; free credits to start | Reddit and StockTwits sentiment, plus a news-search fallback |
+| [Olostep](https://www.olostep.com/) | homepage, then **Sign up**; free credits to start | Recommended web search + scraping for news, plus Reddit and StockTwits sentiment |
 | [Bako](https://bako.co) | homepage, then **Sign up**; the key appears in your dashboard immediately | The hosted forecast: TimesFM price predictions (up to 100 days, refreshed daily). Free plan: 100 calls/day |
 | [Alpaca paper](https://app.alpaca.markets/signup) | straight to the free account signup | Turns decisions into simulated orders and makes the Trades page live. Your API keys are in the **paper trading** section of the dashboard |
 
