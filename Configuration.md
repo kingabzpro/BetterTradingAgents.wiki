@@ -135,7 +135,7 @@ base-url override exists.
 
 ## Autopilot sessions
 
-Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. Each session always re-checks every held position (sell-or-hold) first, then fills the rest of the session from the market scan, skipping names it analyzed in the last few days so the shortlist rotates instead of repeating for weeks. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Three deterministic brakes ride on every session: the deployment budget and cash floor above, a bear-market brake (while SPY sits below its 200-day average, BUYs are recorded as braked; research and exits continue), and the session webhook. Full behavior in [Usage](Usage).
+Automated paper-trading sessions scan the market, add held tickers, run the full pipeline, and submit risk-gated trades on a schedule. Each session re-checks every held position (sell-or-hold) first, then fills the rest from the market scan, skipping names analyzed in the last few days so the shortlist rotates. The on/off toggle lives in the database (Trades page and Settings page) and is seeded from `AUTOMATION_ENABLED` on first boot. Three deterministic brakes ride on every session: the deployment budget and cash floor, a bear-market brake (while SPY sits below its 200-day average, BUYs are recorded as braked; research and exits continue), and the session webhook. Full behavior in [Usage](Usage).
 
 | Variable | Default | Purpose |
 |---|---|---|
