@@ -18,7 +18,7 @@ Run history and portfolio writes are scoped to an anonymous `X-Client-ID` header
 | `GET` | `/api/broker/status` | Alpaca paper connection state (`configured`, `enabled`, caps); never carries credentials |
 | `GET` | `/api/broker/account` | Mapped paper account snapshot (equity, cash, buying power, status); 503 with a setup hint when unconfigured. The paper account IS the portfolio: the manager and risk gate read their holdings from it |
 | `GET` | `/api/broker/positions` | Open paper positions with live P&L |
-| `POST` | `/api/broker/orders` | Place one paper order (`run_id`, `ticker`, `side`, `notional`, `confirm: true`); all guard rails run server-side |
+| `POST` | `/api/broker/orders` | Place one paper order in shares (`run_id`, `ticker`, `side`, `qty`, `confirm: true`); all guard rails run server-side, and a sell is clamped to the shares actually held |
 | `GET` | `/api/broker/orders` | Orders this app placed, newest first; non-terminal rows reconcile against Alpaca on read |
 | `DELETE` | `/api/broker/orders/{client_order_id}` | Cancel a non-terminal order; 422 passes through when it can no longer be canceled |
 | `GET` | `/api/broker/equity` | Paper-account equity timeseries (`{dates, equity}`) for the performance card |

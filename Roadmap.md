@@ -97,7 +97,7 @@ Verified by new check_memory sections and the whole suite.
 
 **P2.15 CI gate: offline checks and lint on every push (done 2026-10-20).** `.github/workflows/ci.yml` runs `ruff` (the default E4/E7/E9/F selection pinned in pyproject, 16 pre-existing violations fixed) and the offline check suite on Python 3.12 and 3.13 from a lockfile-frozen clean install, for every push to main and every pull request. The runner gained `uv run test offline`, everything except the browser smoke, which needs a system Chromium and flakes enough to cry wolf in a gate (`uv run test all` stays the local ship gate). `scripts/check_imports.py` joined as the clean-install smoke, and standing the gate up immediately caught check_analysis_cache reading tables it never created, now fixed with a self-initialized temp DB.
 
-**P2.18 Bound runaway reasoning: MAX_TOKENS cap + configurable retry budget (done 2026-10-23).** Two settings on the LLM endpoint, both defaulting to today's behaviour. `MAX_TOKENS` forwards to every provider through the one CrewAI client builder all roles, per-agent overrides, and chat share (0 = the provider's own default), capping a model that would ramble until timeout. `LLM_MAX_RETRIES` makes the smart-retry budget configurable: default 2 keeps the 429/5xx ladder plus one corrective retry for malformed output, 0 fails fast, and the backoff steps (1s, 4s, 16s, capped 60s) extend as the budget grows. Both live-editable in Settings, verified by new check_llm_reliability sections.
+**P2.18 Bound runaway reasoning: MAX_TOKENS cap + configurable retry budget (done 2026-10-23).** Two settings on the LLM endpoint, both defaulting to today's behaviour. `MAX_TOKENS` forwards to every provider through the one LLM client builder all roles, per-agent overrides, and chat share (0 = the provider's own default), capping a model that would ramble until timeout. `LLM_MAX_RETRIES` makes the smart-retry budget configurable: default 2 keeps the 429/5xx ladder plus one corrective retry for malformed output, 0 fails fast, and the backoff steps (1s, 4s, 16s, capped 60s) extend as the budget grows. Both live-editable in Settings, verified by new check_llm_reliability sections.
 
 **P2.12 Simplify pass (done 2026-10-23).** The 2026-10-03 audit list, verified item by item before deletion: dead rebuttal branches in bull and bear, `manager.to_result` (zero callers), the `DISPLAY` constant in all ten agent modules, `EQUITY_PERIODS`, `models.Signal`, and stale DEBATE_ROUNDS wording. Deduplicated: analyst `to_result` copies into shared `analyst_result` / `scored_result` builders, six SQLite `_connect` copies into `app/db.connect`, and hand-rolled Pearson correlation and log-linear OLS into `statistics.correlation` / `statistics.linear_regression`. Three audit items were skipped as no longer true (`revalidate_assets` became the documented freshness mechanism, the AGENTS_BY_DEPTH counts are current, the JS helpers were already consolidated into ui.js). Net -120 lines.
 
@@ -144,7 +144,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 | P2.22 | Cross-platform security and secrets: Windows, macOS, Linux | Planned (2026-10-22, owner-requested) |
 | P2.23 | Security hardening pass: rebinding regression test, headers, redaction check, CI supply-chain gate | Planned (2026-10-22, owner-requested) |
 | P2.19 | Local Chronos-2 forecast provider: drop the metered TimeGPT dependency | Dormant (2026-10-13, owner call: no local forecasting in the app) |
-| P1.8 | Drop the CrewAI layer | Deferred (keeping CrewAI) |
+| P1.8 | Drop the CrewAI layer | Done in v0.3.0 (2026-10-27: replaced with the OpenAI Agents SDK) |
 
 #### Planned, in detail
 
@@ -179,7 +179,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 #### Explicitly deferred
 
 - Local time-series forecasting (P2.19): the owner wants no local forecasting model anywhere in the app; see the parked note above for the preserved implementation and the revival recipe.
-- Dropping the CrewAI layer (owner decision 2026-10-01: keep CrewAI): the measured case for a swap exists, since the eight agents are prompt-only calls over precomputed data exercising no tools, delegation, or memory features, with a heavy dependency tree and a hidden second LLM call on malformed JSON. The owner kept it for the agent abstraction, LiteLLM provider routing, the path to real tool use later, and the "powered by CrewAI" identity, with the version pinned and a revisit only if dependency weight or the hidden-retry behavior becomes a real problem.
+- Dropping the CrewAI layer (owner decision 2026-10-01 was to keep it; superseded 2026-10-27, done in v0.3.0): the measured case for a swap existed all along, since the eight agents are prompt-only calls over precomputed data exercising no tools, delegation, or memory features, with a heavy dependency tree and a hidden second LLM call on malformed JSON. What kept it was the agent abstraction, LiteLLM provider routing, the path to real tool use later, and the "powered by CrewAI" identity. The swap to the OpenAI Agents SDK kept the prompts and the decisions identical (live A/B: 0/6 decision flips, prompt tokens flat, runs ~32% cheaper) while cutting the venv from 959 MB to 308 MB.
 - More analyst personas: measure the six current researchers first (per-component attribution and cost awareness, arXiv 2603.27539).
 - More debate rounds beyond round one plus the judge: only ship if the paired holdout experiment wins.
 - Trader risk personalities: if ever explored, add personality as a paired-experiment dimension and let the holdout verdict decide.
@@ -190,7 +190,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 - TypeSafe Jev integration: researched 2026-09-23 and parked; the strongest fit was claim verification beside the risk flags, but at single-user scale the savings are pennies. Revisit when per-judgment cost matters or the verification feature is wanted.
 - Tool-calling agents that fetch their own data (TradingAgents runs analysts over tools with a `max_tool_rounds` cap): this project pre-fetches data and passes a deterministic payload, which is cheaper, faster, and immune to hallucinated tool calls (the upstream changelog is mostly tool-signature and wrong-symbol fixes). Keep the payload design unless adaptive fetching shows a measured edge in the paired harness.
 - Five-tier rating (Buy / Overweight / Hold / Underweight / Sell): the risk gate, sizing, and paper-order path are built on ternary BUY/HOLD/SELL, and the track record is graded on direction. Keep ternary unless a paired experiment shows the extra tiers change graded outcomes.
-- A CLI-first headless surface and a LangGraph rewrite: the web UI, SSE stream, and scheduled autopilot already cover unattended runs, and the CrewAI stack is a deliberate keep (see above).
+- A CLI-first headless surface and a LangGraph rewrite: the web UI, SSE stream, and scheduled autopilot already cover unattended runs, and the framework is freshly settled on the OpenAI Agents SDK (v0.3.0), so a second rewrite would need a measured win.
 
 </details>
 
