@@ -1,4 +1,4 @@
-Where the project is and where it's going. Last updated: 2026-10-27. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
+Where the project is and where it's going. Last updated: 2026-11-07. The guiding belief: the app already has enough agents; the work that matters makes existing analysis easier to judge, easier to control, and easier to evaluate before adding execution.
 
 The plan lives in three drop-downs: **Complete** (what already works), **Ongoing** (started, not finished), and **Future** (planned, parked, and explicitly ruled out). Release gates and research anchors sit at the bottom.
 
@@ -11,7 +11,7 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 - Keep the current stack. FastAPI, SQLite, vanilla HTML/CSS/JS, and the installed dependencies cover the planned work.
 
 <details>
-<summary><b>✅ Complete</b> - everything shipped so far (35 items)</summary>
+<summary><b>✅ Complete</b> - everything shipped so far (37 items)</summary>
 
 | Item | Outcome | Status |
 |---|---|---|
@@ -33,7 +33,9 @@ The plan lives in three drop-downs: **Complete** (what already works), **Ongoing
 | P1.15 | Point-in-time fundamentals from SEC EDGAR (as filed) | Done (2026-10-12) |
 | P1.17 | Settle every due decision, not only the analyzed ticker | Done (2026-10-14) |
 | P2.1 | Direct paper-trading result loop | Done (2026-09-29) |
+| P2.2 | Deployment and operational hardening: migrations with tested rollback, owner gate, backups, metrics | Done (2026-11-07) |
 | P2.3 | Broker sync and failure hardening | Done (2026-10-14) |
+| P2.4 | Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks | Done (2026-11-07) |
 | P2.5 | In-app settings with OS-keychain secrets | Done (2026-10-01) |
 | P2.6 | Browser notifications for finished sessions | Done (2026-10-01) |
 | P2.8 | Concurrency and run-lifecycle hardening | Done (2026-10-14) |
@@ -77,6 +79,10 @@ Verified by all 24 offline check groups and the browser smoke.
 
 **P2.11 Local-safety hardening, first slice of P2.2 (done 2026-10-20).** Four closes from the 2026-10-03 audit. The local-only guard rejects a non-loopback socket peer, the one check header tricks cannot spoof, which stays defense in depth while the bind is 127.0.0.1. `llm_base_url` is validated at every entrance: Settings and the LLM client reject plain-http remote URLs (the API key would travel in cleartext), while https and loopback http stay allowed for local providers like Ollama or vLLM. The news, sentiment, bull, bear, and judge prompts carry the manager's prompt-injection fence, and run detail, cancel, and chat enforce X-Client-ID ownership, so a foreign tab gets the same 404 a missing run gets.
 
+**P2.2 Deployment and operational hardening (done 2026-11-07).** The shared-deployment gate closed in four slices. `app/migrations.py` versions schema changes on `PRAGMA user_version`, every step carrying an up and a down, startup applies the pending ones after the module inits, and check_migrations walks a scratch database through upgrade, rollback to zero (data intact, the new column gone), and re-upgrade, so rollback is a tested path rather than a restore from hope. Owner isolation: setting `OWNER_TOKEN` puts every page and API call behind the token, via the X-Owner-Token header for scripts or the session cookie the /login page hands the browser, with a brute-force brake on the login endpoint; unset keeps the loopback-only posture unchanged. Backups: one consistent SQLite online-backup snapshot at startup and every `BACKUP_INTERVAL_HOURS` (0 = off), the newest `BACKUP_KEEP` kept, `GET /api/backups` to list and `POST /api/backups` to run one on demand, and only files the module itself named are ever pruned. Metrics: `GET /api/metrics` returns one read-only snapshot of app version and uptime, database path, size and schema version, run, order, and decision counts, automation state, broker sync, and backups. Verified by the new check_migrations, check_owner_gate, check_backups, and check_metrics groups.
+
+**P2.4 Autopilot expansion (done 2026-11-07).** Session cadence is the minutes-between-sessions setting, live-editable in-app (15 minutes to a week). Portfolio budget (2026-10-23): BUYs stop once autopilot's net deployed notional (its non-rejected buys minus its filled sells, attributed through the automation-owned runs) passes `AUTOMATION_MAX_DEPLOYED_PCT` of equity, and never take cash below `AUTOMATION_CASH_FLOOR_PCT`; the defaults leave only the global risk gate. Bear-market brake (2026-10-23): when SPY sits below its 200-day average (one read per session, unknown data failing open), sessions still research and still exit, but BUY submissions are recorded as braked. Webhooks (2026-10-23): one plain-text POST per finished session to `WEBHOOK_URL`; the browser-notification slice shipped in P2.6. Auto-exit rules (2026-11-07, the last slice): a price-only sweep between sessions, no LLM involved, evaluates every open position against stop-loss, take-profit, and max-hold and submits full exits through broker.submit_exit_order, the guarded sibling that keeps every broker guard except the decision-match checks a price-only exit cannot have; one attempt per position and reason per UTC day, recorded before the order goes out, with the rule name on the order row (`broker_orders.note`) and today's attempts in the automation status API. The rule settings are `AUTOMATION_EXIT_ENABLED`, `AUTOMATION_EXIT_STOP_LOSS_PCT`, `AUTOMATION_EXIT_TAKE_PROFIT_PCT`, and `AUTOMATION_EXIT_MAX_HOLD_DAYS`, all off by default.
+
 Verified by new sections in check_settings, check_run_controls, and check_chat, plus the whole suite.
 
 **P2.13 Drawdown brake memory: equity high-water mark (done 2026-10-20).** A local `equity_hwm` row plus a gate swap: every successful paper-account read ratchets the mark upward through one atomic upsert that never fails the read it rides on, and the risk gate halts BUYs when equity sits past `MAX_DRAWDOWN_PCT` below the mark, fixing the old open-positions-only view that went blind when a losing SELL settled. Alpaca cannot source this figure (`realized_pl` is today-only, `last_equity` is yesterday's close). Deposits and withdrawals re-baseline via `POST /api/broker/equity-mark/reset`, shown in a portfolio Drawdown baseline card.
@@ -108,24 +114,9 @@ Verified by new check_memory sections and the whole suite.
 </details>
 
 <details>
-<summary><b>🚧 Ongoing</b> - started, not finished (2 items)</summary>
+<summary><b>🚧 Ongoing</b> - started, not finished (0 items)</summary>
 
-| Item | Outcome | Where it stands |
-|---|---|---|
-| P2.2 | Deployment and operational hardening | In progress; first slice (P2.11, local safety) landed 2026-10-20 |
-| P2.4 | Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks | In progress; budget, bear-market brake, and webhooks landed 2026-10-23 (cadence was already the interval setting); auto-exit rules remain |
-
-#### P2.2 Deployment and operational hardening
-
-The shared-deployment gate: migrations with tested rollback, owner isolation, backups, and operational metrics. Nothing ships shared before this is done. The local-safety slice shipped as P2.11 (socket-peer guard, base-URL validation, prompt fences, run ownership), and the deployment-facing slices above are still open.
-
-#### P2.4 Autopilot expansion: cadence, budget, auto-exit rules, bear-market brake, webhooks
-
-- Session cadence control: already shipped - the minutes-between-sessions setting is live-editable in-app (15 minutes to a week), no `.env` touch needed.
-- Portfolio budget (done 2026-10-23): BUYs stop once autopilot's net deployed notional (its non-rejected buys minus its filled sells, attributed through the automation-owned runs) passes `AUTOMATION_MAX_DEPLOYED_PCT` of equity, and never take cash below `AUTOMATION_CASH_FLOOR_PCT`. The defaults 1.0 / 0.0 leave only the global risk gate.
-- Auto-exit rules (no LLM, still open): a price-only check evaluates every open position against stop-loss, take-profit, and max-hold rules and submits exits through a guarded broker sibling, one attempt per position and reason per day.
-- Bear-market brake (done 2026-10-23): when SPY sits below its 200-day average (one read per session, with unknown data failing open), sessions still research and still exit, but BUY submissions are recorded as braked.
-- Webhook notifications (done 2026-10-23): one plain-text POST per finished session to `WEBHOOK_URL` (best-effort, never fails the session). The browser-notification slice shipped in P2.6.
+Nothing is in progress right now. The next planned work lives under Future.
 
 </details>
 
@@ -201,7 +192,7 @@ The shared-deployment gate: migrations with tested rollback, owner isolation, ba
 | Trustworthy research | P0 complete; freshness, coverage, cancellation, keyboard, and mobile checks pass |
 | Evidence-based logic | P1.1 and P1.2 complete; a holdout report with baselines and sample sizes exists |
 | Paper execution | P1.3, P2.1, P2.3, and P2.8 complete; duplicate, partial-fill, rejection, cancel, sync, and concurrent-order tests pass |
-| Shared deployment | P2.2 complete; owner isolation and migration rollback are tested |
+| Shared deployment | P2.2 complete; owner isolation and migration rollback are tested (met 2026-11-07) |
 
 ## Research anchors
 
