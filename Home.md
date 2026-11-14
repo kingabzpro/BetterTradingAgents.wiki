@@ -10,7 +10,13 @@ Download and extract a desktop archive from [GitHub Releases](https://github.com
 - **Windows x64:** `bettertradingagents-desktop-windows-x64.zip` — double-click `bettertradingagents.exe`.
 - **Linux x64:** `bettertradingagents-desktop-linux-x64.tar.gz` — run `./bettertradingagents`.
 
-The app opens in its own window and includes Python. Keep `_internal` beside the executable. Add your provider URL, model, and API key in **Settings**; without a key, the app uses mock mode. Values in a `.env` file beside the executable or in system environment variables take priority and require a restart when changed. Windows requires Microsoft Edge WebView2; Linux requires a graphical desktop and the Qt libraries listed in the [README](https://github.com/kingabzpro/BetterTradingAgents#portable-binaries-python-included).
+The app opens in its own window and includes Python. Keep `_internal` beside the executable. Add your provider URL, model, and API key in **Settings**; without a key, the app uses mock mode. Values in a `.env` file beside the executable or in system environment variables take priority and require a restart when changed.
+
+Windows requires Microsoft Edge WebView2. Linux requires a graphical desktop and Qt libraries; on Ubuntu, install them with:
+
+```bash
+sudo apt install libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0 libxcb-icccm4 libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1 libxcb-shape0 libegl1
+```
 
 The terminal-based downloads remain available:
 
