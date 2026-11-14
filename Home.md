@@ -5,6 +5,10 @@ BetterTradingAgents is a crew of AI agents that researches stocks for you. Five 
 
 ## Portable binaries (Python included)
 
+For a desktop window, download `bettertradingagents-desktop-windows-x64.zip` or `bettertradingagents-desktop-linux-x64.tar.gz` from [GitHub Releases](https://github.com/kingabzpro/BetterTradingAgents/releases/latest), extract it and launch `bettertradingagents` (`bettertradingagents.exe` on Windows). Add your provider details in **Settings**. Windows requires Microsoft Edge WebView2; Linux requires a graphical desktop and the Qt system libraries listed in the README.
+
+The terminal-based downloads remain available:
+
 Download `bettertradingagents-windows-x64.zip` or `bettertradingagents-linux-x64.tar.gz` from [GitHub Releases](https://github.com/kingabzpro/BetterTradingAgents/releases/latest). Extract the archive and run the matching command from the `bettertradingagents` folder.
 
 - **Windows x64** `.\bettertradingagents.exe`
