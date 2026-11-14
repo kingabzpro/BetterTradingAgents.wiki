@@ -1,4 +1,4 @@
-Screen-by-screen walkthrough of the app. New here? This is the whole first run:
+Start the app with the [portable binary](Home#portable-binaries-python-included) or from source, then run your first analysis.
 
 1. Add a ticker (or click a quick-add chip) and hit **Analyze Stocks**.
 2. Watch the researchers light up, then the bull/bear debate and the judge at the deeper tiers.
@@ -6,7 +6,7 @@ Screen-by-screen walkthrough of the app. New here? This is the whole first run:
 4. Ask the manager a follow-up question in the chat.
 5. Optional: add your Alpaca paper keys on the Settings page and the calls become simulated orders.
 
-Need a key first? Run `uv run setup`: an arrow-key wizard picks the LLM provider, then one checkbox ticks your integrations (Finnhub, Olostep web search + scraping, Bako forecasting, Alpaca paper, optional extra search keys). The LLM endpoint and Alpaca paper account are live-tested before they save; the other keys are format-checked and validated at first use. It ends with a go-back-and-change summary; [Providers](Providers) lists the sign-up links.
+Add provider keys in **Settings**. If you run from source, `uv run setup` is also available: an arrow-key wizard picks the LLM provider, then one checkbox ticks your integrations (Finnhub, Olostep web search + scraping, Bako forecasting, Alpaca paper, optional extra search keys). The LLM endpoint and Alpaca paper account are live-tested before they save; the other keys are format-checked and validated at first use. It ends with a go-back-and-change summary; [Providers](Providers) lists the sign-up links.
 
 The [README](https://github.com/kingabzpro/BetterTradingAgents) covers the pitch and quick start; this page covers day-to-day use. The terminal stays quiet by default; set `TERMINAL_LOGGING=1` in `.env` for the INFO trail and request lines.
 

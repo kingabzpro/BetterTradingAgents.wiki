@@ -3,7 +3,16 @@ BetterTradingAgents is a crew of AI agents that researches stocks for you. Five 
 > [!WARNING]
 > Educational project, not investment advice. Everything trades on a paper account; nothing here touches real money.
 
-## Start here (about 5 minutes)
+## Portable binaries (Python included)
+
+Download `bettertradingagents-windows-x64.zip` or `bettertradingagents-linux-x64.tar.gz` from [GitHub Releases](https://github.com/kingabzpro/BetterTradingAgents/releases/latest). Extract the archive and run the matching command from the `bettertradingagents` folder.
+
+- **Windows x64** `.\bettertradingagents.exe`
+- **Linux x64 (Ubuntu 22.04 or newer)** `./bettertradingagents`
+
+Keep `_internal` beside the executable. Open the URL printed in the terminal (usually `http://127.0.0.1:8000`) and add provider keys in **Settings**.
+
+## Run from source
 
 1. Install [Python 3.12+](https://www.python.org/) and [uv](https://docs.astral.sh/uv/).
 2. Grab the code and dependencies:
@@ -13,7 +22,7 @@ BetterTradingAgents is a crew of AI agents that researches stocks for you. Five 
    uv sync
    ```
 3. Get **one LLM key** (pick whichever looks easiest on [Providers](Providers)). No key yet? Skip this: the app runs in clearly labeled mock mode without one. When you're ready for the full experience, grab the free data keys on the same page.
-4. `uv run setup` answers a few questions and writes your `.env`. Then `uv run app`.
+4. `uv run setup` sets up your provider keys. Then `uv run app`.
 5. Open http://127.0.0.1:8000, click a quick-add chip like `NVDA, AMD, META`, hit **Analyze Stocks**, and watch the agents work.
 
 From there: read the [Usage](Usage) walkthrough, make the calls yours in the per-ticker manager chat, and poke around [Configuration](Configuration) when you want to tune things. Everything can also be changed later in the app's Settings page, no file editing and no restarts.
