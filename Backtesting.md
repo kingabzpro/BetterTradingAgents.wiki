@@ -25,6 +25,29 @@ Key options (run `--help` for the full list):
 
 Advanced: `--short` scores SELL as an inverse-return short simulation; `--allow-current-fundamentals` uses current fundamentals with a look-ahead warning and is unsuitable for performance claims; `--seed` fixes the bootstrap only; `--name`/`--out` set the report suffix and directory. The two fundamentals flags are mutually exclusive. Provider and cache settings live in [Configuration](Configuration); API keys belong in the OS keychain.
 
+## Reproducible walk-forward example
+
+Run this in a fresh checkout with Python 3.12 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Dependency installation needs internet access. The checks use local fixtures and require no market-data, LLM, or Alpaca credentials.
+
+```bash
+git clone https://github.com/kingabzpro/BetterTradingAgents.git
+cd BetterTradingAgents
+git checkout --detach 288f4d33fa8ba2f46941f8a8f719d12cc682c82f
+uv sync --locked
+uv run --locked test backtest broker_sync
+```
+
+- **Dataset.** The mock pipeline replays three decision dates for NVDA and AMD, 21 calendar days apart, with a 21-day grading horizon. The check generates weekday price and volume data for the two tickers and a synthetic SPY close series. It also supplies dated news fixtures and verifies that future news is excluded. The date grid is relative to the day the check runs. [Dataset generator and replay check](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/scripts/check_backtest.py#L285-L435)
+- **Baselines.** All-HOLD earns 0%. The deterministic momentum rule sees the same snapshots and uses the same grading and costs as the mock pipeline. The report also shows gross buy-and-hold returns and compares each positioned decision's net return with gross SPY over the same window. [Report calculations](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/app/backtest/run.py#L224-L269)
+- **Costs.** Each positioned decision pays 5 basis points per side, or 0.10 percentage points round trip. For example, the fixture checks that a BUY from 100 to 110 earns 9.90% net and 9.40 percentage points above SPY's 0.50% return. HOLD and long-only SELL score zero. The model uses closing prices and a flat cost, with no separate spread, slippage, borrow, or liquidity model. [Grading code](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/app/backtest/grade.py#L45-L101)
+- **Expected result.** The smoke test checks six graded decisions, the baseline calculations, and the snapshot hashes in the manifest. It runs the same replay again from its temporary cache and verifies identical results and manifest contents apart from the generation timestamp. This fixture demonstrates the mechanics of the replay.
+
+For a historical-market run, use the quickstart above. It fetches daily Yahoo Finance data through yfinance for NVDA, AMD, META, and SPY, plus historical headlines when Finnhub is configured. Keep the report, manifest, and cache together to preserve the inputs for a rerun.
+
+### How paper orders are tracked
+
+The historical replay writes reports and a manifest. It sends zero orders. When the app submits an Alpaca paper order, it first inserts a row in the local SQLite `broker_orders` table. The row records the client order ID, research run ID, ticker, side, quantity, and decision details. The app reconciles by client order ID and saves Alpaca's order ID, status, filled quantity, and average fill price. The Trades page and the local `GET /api/broker/orders` endpoint show those records. The offline `broker_sync` check uses a fake broker to demonstrate recovery of pending orders, partial-fill updates, and drift detection. [Trades walkthrough](https://github.com/kingabzpro/BetterTradingAgents/wiki/Usage#paper-trading-with-alpaca-optional) · [Broker reconciliation check](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/scripts/check_broker_sync.py)
+
 ## What a replay date can see
 
 Each ticker/date gets a snapshot with roughly six months of OHLCV and the preceding 14 days of Finnhub news (later-dated items dropped). Fundamentals, social sentiment, market regime, live portfolio context, and decision memory are excluded: no historical source exists for them, or they would leak the future. Hosted forecasts are off. Rosters shrink accordingly: Pro drops the market analyst, Max drops market plus fundamentals (SEC EDGAR can restore the fundamental analyst for US tickers).
@@ -42,7 +65,7 @@ Entry is the last close on or before the decision date; exit is the first close 
 > [!IMPORTANT]
 > The cumulative curve is a synthetic decision sequence, not a funded portfolio: overlapping windows each get full weight. Compare arms on the same scope and prefer per-window alpha and paired differences.
 
-Reports include all-HOLD, buy-and-hold, and momentum baselines graded with the same costs. Ungraded decisions (no entry or completed exit yet) and failed snapshots are skipped with a warning; compare the graded count against `tickers × grid dates` and investigate shortfalls.
+Reports include all-HOLD and momentum baselines. Momentum uses the same costs as the pipeline. Buy-and-hold and SPY comparison returns are gross. Ungraded decisions (no entry or completed exit yet) and failed snapshots are skipped with a warning; compare the graded count against `tickers × grid dates` and investigate shortfalls.
 
 ## Holdout discipline and paired runs
 
