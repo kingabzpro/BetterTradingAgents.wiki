@@ -44,6 +44,100 @@ uv run --locked test backtest broker_sync
 
 For a historical-market run, use the quickstart above. It fetches daily Yahoo Finance data through yfinance for NVDA, AMD, META, and SPY, plus historical headlines when Finnhub is configured. Keep the report, manifest, and cache together to preserve the inputs for a rerun.
 
+### Live GLM-5.4 results
+
+I ran `zai-org/GLM-5.4` through Modal's live API on December 5, 2026 UTC. The endpoint returned 54 successful responses for the Fast pipeline's technical, forecast, and manager agents. All 18 decisions were graded.
+
+On the nine later windows, GLM averaged **+8.07% net per decision**, compared with **+7.92%** for the app's rule-based agents and **−0.12%** for momentum. GLM took four positions and all four were profitable. Three were in AMD, which supplied about 89% of the summed net returns on those nine windows. The rule-based agents led over the full grid. Four later positions fall well short of the project's 30-position minimum for evaluating an edge.
+
+The replay uses daily Yahoo Finance prices via yfinance for NVDA, AMD, META and SPY. It reuses the 18 historical snapshots from the quickstart, including dated Finnhub headlines, and grades both pipelines on the same entry and exit prices. Six decision dates run from March 1 to June 14 at 21-day intervals. The nominal horizon is 21 calendar days, with exits at the first available close on or after the target date. The May 1 cutoff splits the dates for reporting. This historical comparison cannot rule out model memorization or test the effect of prompt tuning. Fundamentals are excluded, and positioned trades pay 10 basis points round trip. Cash scores zero.
+
+**Later dates · May 3 to June 14**
+
+| Strategy | Graded | Buy / Sell / Hold | Positions | Hit rate | Mean net | Mean alpha (pp) | 95% alpha interval (pp) | Compounded score | Sharpe | Max drawdown |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| GLM-5.4 | 9 | 4 / 3 / 2 | 4 | 100.0% | +8.07% | +15.38 | +5.14 to +28.20 | +90.49% | 2.69 | 0.00% |
+| Momentum | 9 | 4 / 0 / 5 | 4 | 25.0% | -0.12% | -1.65 | -5.39 to +3.70 | -1.52% | -0.15 | 4.80% |
+| Mock agents | 9 | 5 / 1 / 3 | 5 | 80.0% | +7.92% | +11.79 | +1.84 to +23.94 | +87.98% | 2.62 | 1.32% |
+| All-HOLD | 9 | 0 / 0 / 9 | 0 | — | 0.00% | — | — | 0.00% | 0.00 | 0.00% |
+
+**All dates · March 1 to June 14**
+
+| Strategy | Graded | Buy / Sell / Hold | Positions | Hit rate | Mean net | Mean alpha (pp) | 95% alpha interval (pp) | Compounded score | Sharpe | Max drawdown |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| GLM-5.4 | 18 | 7 / 7 / 4 | 7 | 85.7% | +6.32% | +12.25 | +1.35 to +23.79 | +170.00% | 2.10 | 3.19% |
+| Momentum | 18 | 7 / 0 / 11 | 7 | 42.9% | +0.79% | +0.19 | -2.93 to +3.24 | +14.06% | 0.95 | 4.80% |
+| Mock agents | 18 | 8 / 4 / 6 | 8 | 87.5% | +7.68% | +13.59 | +4.88 to +23.52 | +237.14% | 2.48 | 1.32% |
+| All-HOLD | 18 | 0 / 0 / 18 | 0 | — | 0.00% | — | — | 0.00% | 0.00 | 0.00% |
+
+<details>
+<summary>Earlier dates and per-ticker results</summary>
+
+**Earlier dates · March 1 to April 12**
+
+| Strategy | Graded | Buy / Sell / Hold | Positions | Hit rate | Mean net | Mean alpha (pp) | 95% alpha interval (pp) | Compounded score | Sharpe | Max drawdown |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| GLM-5.4 | 9 | 3 / 4 / 2 | 3 | 66.7% | +4.58% | +8.07 | -8.86 to +33.61 | +41.74% | 1.54 | 3.19% |
+| Momentum | 9 | 3 / 0 / 6 | 3 | 66.7% | +1.70% | +2.65 | +1.00 to +3.73 | +15.81% | 2.02 | 0.97% |
+| Mock agents | 9 | 3 / 3 / 3 | 3 | 100.0% | +7.43% | +16.59 | -0.55 to +33.61 | +79.35% | 2.34 | 0.00% |
+| All-HOLD | 9 | 0 / 0 / 9 | 0 | — | 0.00% | — | — | 0.00% | 0.00 | 0.00% |
+
+**Live GLM-5.4 by ticker · full grid**
+
+| Ticker | Graded | Buy / Sell / Hold | Hit rate | Mean net | Mean alpha (pp) | Compounded score | Sharpe | Max drawdown | Gross buy and hold |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| NVDA | 6 | 2 / 2 / 2 | 100.0% | +2.21% | +1.73 | +13.71% | 2.84 | 0.00% | +10.50% |
+| AMD | 6 | 4 / 1 / 1 | 100.0% | +17.29% | +22.78 | +145.28% | 4.32 | 0.00% | +175.74% |
+| META | 6 | 1 / 4 / 1 | 0.0% | -0.53% | -8.86 | -3.19% | -1.86 | 3.19% | -7.22% |
+
+Gross SPY buy and hold for the full span was **+10.10%**.
+
+</details>
+
+Mean net includes cash windows. Hit rate and mean alpha use positioned windows only, with alpha measured against gross SPY over the matching window. The 95% interval resamples individual decisions, which can move together. The compounded score, Sharpe and drawdown describe the sequence of decisions. For example, the +170.00% score compounds overlapping windows at full weight. The Sunday signals also use the preceding close as entry even though an order placed after the signal couldn't get that fill. Use mean net to compare the matched replay windows and read the compounded score as a diagnostic.
+
+<details>
+<summary>All 18 decisions and matched momentum calls</summary>
+
+| Signal date | Ticker | GLM call | Confidence | Entry close | Exit close | GLM net | SPY | GLM alpha (pp) | Momentum call | Momentum net |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| 2026-03-01 | AMD | SELL | 0.62 | 200.21 | 202.68 | 0.00% | -4.20% | — | HOLD | 0.00% |
+| 2026-03-01 | META | HOLD | 0.50 | 646.52 | 603.02 | 0.00% | -4.20% | — | HOLD | 0.00% |
+| 2026-03-01 | NVDA | SELL | 0.60 | 176.49 | 174.96 | 0.00% | -4.20% | — | BUY | -0.97% |
+| 2026-03-22 | AMD | HOLD | 0.60 | 201.33 | 246.83 | 0.00% | +5.79% | — | HOLD | 0.00% |
+| 2026-03-22 | META | SELL | 0.60 | 592.64 | 633.44 | 0.00% | +5.79% | — | BUY | +6.78% |
+| 2026-03-22 | NVDA | SELL | 0.58 | 172.03 | 188.58 | 0.00% | +5.79% | — | BUY | +9.52% |
+| 2026-04-12 | AMD | BUY | 0.58 | 245.04 | 341.54 | +39.28% | +5.67% | +33.61 | HOLD | 0.00% |
+| 2026-04-12 | META | BUY | 0.55 | 628.78 | 609.36 | -3.19% | +5.67% | -8.86 | HOLD | 0.00% |
+| 2026-04-12 | NVDA | BUY | 0.55 | 187.90 | 197.71 | +5.12% | +5.67% | -0.55 | HOLD | 0.00% |
+| 2026-05-03 | AMD | BUY | 0.55 | 360.54 | 503.89 | +39.66% | +4.15% | +35.51 | HOLD | 0.00% |
+| 2026-05-03 | META | SELL | 0.62 | 607.71 | 611.29 | 0.00% | +4.15% | — | HOLD | 0.00% |
+| 2026-05-03 | NVDA | BUY | 0.55 | 197.68 | 214.03 | +8.17% | +4.15% | +4.01 | HOLD | 0.00% |
+| 2026-05-24 | AMD | BUY | 0.55 | 467.51 | 547.26 | +16.96% | +1.23% | +15.73 | HOLD | 0.00% |
+| 2026-05-24 | META | SELL | 0.60 | 609.21 | 593.01 | 0.00% | +1.23% | — | BUY | -2.76% |
+| 2026-05-24 | NVDA | HOLD | 0.55 | 214.50 | 211.87 | 0.00% | +1.23% | — | BUY | -1.32% |
+| 2026-06-14 | AMD | BUY | 0.58 | 511.57 | 552.05 | +7.81% | +1.55% | +6.27 | BUY | +7.81% |
+| 2026-06-14 | META | SELL | 0.60 | 566.01 | 599.82 | 0.00% | +1.55% | — | HOLD | 0.00% |
+| 2026-06-14 | NVDA | HOLD | 0.50 | 204.63 | 195.02 | 0.00% | +1.55% | — | BUY | -4.80% |
+
+</details>
+
+**Run the live example**
+
+Use the pinned checkout above and set `MODAL_BASE_URL` to the OpenAI-compatible `/v1` URL for your deployment. Keep `MODAL_API_KEY` in your environment. Run from a fresh checkout without per-agent model overrides.
+
+```bash
+: "${MODAL_BASE_URL:?Set your Modal /v1 URL}" "${MODAL_API_KEY:?Set your Modal API key}"
+PYTHON_DOTENV_DISABLED=1 LLM_BASE_URL="$MODAL_BASE_URL" LLM_API_KEY="$MODAL_API_KEY" \
+LLM_MODEL="zai-org/GLM-5.4" LLM_TEMPERATURE=0 LLM_TIMEOUT_SECONDS=180 LLM_CONCURRENCY=3 \
+uv run --locked python -m app.backtest --tickers NVDA,AMD,META --start 2026-03-01 \
+  --end 2026-06-30 --step 21 --horizon 21 --depth fast --holdout 2026-05-01 \
+  --seed 7 --llm --name glm54 --out backtests/glm54
+```
+
+The CLI asks before sending paid requests. It writes the Markdown report, decision JSON and a manifest with the code revision and 18 snapshot fingerprints. The live and mock manifests for the run above have matching fingerprints. Keep the cache with the manifest for a same-data rerun. Historical feeds can be revised and live responses can vary between runs. The replay sends zero broker orders.
+
+
 ### How paper orders are tracked
 
 The historical replay writes reports and a manifest. It sends zero orders. When the app submits an Alpaca paper order, it first inserts a row in the local SQLite `broker_orders` table. The row records the client order ID, research run ID, ticker, side, quantity, and decision details. The app reconciles by client order ID and saves Alpaca's order ID, status, filled quantity, and average fill price. The Trades page and the local `GET /api/broker/orders` endpoint show those records. The offline `broker_sync` check uses a fake broker to demonstrate recovery of pending orders, partial-fill updates, and drift detection. [Trades walkthrough](https://github.com/kingabzpro/BetterTradingAgents/wiki/Usage#paper-trading-with-alpaca-optional) · [Broker reconciliation check](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/scripts/check_broker_sync.py)
