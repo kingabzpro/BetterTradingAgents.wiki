@@ -39,19 +39,22 @@ uv run --locked test backtest broker_sync
 
 ### Live GLM-5.4 results
 
-The live Fast run made 54 Modal API calls and graded 18 decisions. It used Yahoo Finance prices for NVDA, AMD, META and SPY, plus dated Finnhub headlines. Decisions were 21 days apart, with a 21-day grading horizon.
+The live Fast and Max runs each graded 18 decisions on the same Yahoo Finance prices for NVDA, AMD, META and SPY, plus dated Finnhub headlines. Fast made 54 Modal calls and Max made 144. Decisions were 21 days apart, with a 21-day grading horizon.
 
 #### What if you just held the stocks?
 
-Each strategy starts with $10,000 and pays 5 basis points per side. The stock basket splits the cash equally across NVDA, AMD and META and holds the shares. Signals use the next available close. The full run starts March 2, the later run starts May 4, and both end July 6, 2026.
+Each strategy starts with $10,000. The stock basket buys equal amounts of NVDA, AMD and META. The SPY baseline holds the S&P 500 ETF throughout. The full run is March 2–July 6, and the later run starts May 4, 2026.
 
-| Strategy | Full net return | Full ending value | Full max drawdown | Later net return | Later max drawdown |
-|---|---:|---:|---:|---:|---:|
-| GLM-5.4 | +44.31% | $14,430.60 | 8.50% | +23.21% | 7.19% |
-| Rule-based agents | +61.45% | $16,144.82 | 10.79% | +22.84% | 9.12% |
-| Momentum | -1.06% | $9,893.99 | 7.67% | -3.76% | 7.37% |
-| Buy and hold · NVDA, AMD, META | +58.92% | $15,892.40 | 12.56% | +19.45% | 11.38% |
-| Buy and hold · SPY | +9.93% | $10,992.71 | 7.72% | +4.80% | 4.49% |
+| Strategy | Full return | Later return | Full trading fees | Full API estimate |
+|---|---:|---:|---:|---:|
+| GLM-5.4 Fast | +44.31% | +23.21% | $12.22 | $0.22 |
+| GLM-5.4 Max | +31.24% | +5.86% | $17.17 | $0.58 |
+| Rule-based agents | +61.45% | +22.84% | $9.74 | $0.00 |
+| Momentum | -1.06% | -3.76% | $16.90 | $0.00 |
+| Buy and hold · NVDA, AMD, META | +58.92% | +19.45% | $12.95 | $0.00 |
+| SPY (S&P 500) buy and hold | +9.93% | +4.80% | $10.50 | $0.00 |
+
+Returns include simulated trading fees of 5 basis points per side. API estimates use $0.004 per call and are shown separately from returns. Your deployment determines the actual bill. [Modal pricing](https://modal.com/pricing)
 
 ### Run it with your model
 
@@ -74,7 +77,18 @@ Keep the report, manifest, and price cache for reruns. Live model responses can 
 The replay sends no orders. The app links Alpaca paper orders to research runs in SQLite, reconciles status and fills by client order ID, and shows them on the Trades page. [Trades walkthrough](https://github.com/kingabzpro/BetterTradingAgents/wiki/Usage#paper-trading-with-alpaca-optional)
 
 <details>
-<summary>Detailed scores, fill rules and all 18 decisions</summary>
+<summary>Drawdowns, fill rules and all 18 Fast decisions</summary>
+
+**Funded ending values and drawdown**
+
+| Strategy | Full ending value | Full max drawdown | Later max drawdown |
+|---|---:|---:|---:|
+| GLM-5.4 Fast | $14,430.60 | 8.50% | 7.19% |
+| GLM-5.4 Max | $13,124.48 | 7.70% | 6.54% |
+| Rule-based agents | $16,144.82 | 10.79% | 9.12% |
+| Momentum | $9,893.99 | 7.67% | 7.37% |
+| Buy and hold · NVDA, AMD, META | $15,892.40 | 12.56% | 11.38% |
+| SPY (S&P 500) buy and hold | $10,992.71 | 7.72% | 4.49% |
 
 The funded table prices entries and exits at the first trading close on or after each signal. BUY opens or keeps that ticker’s position. SELL and HOLD are flat for the window. Each ticker has its own allocation, and open positions are liquidated at the end. The fee covers simulated trading. There’s no separate spread or slippage charge.
 
