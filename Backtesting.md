@@ -27,7 +27,7 @@ Advanced: `--short` scores SELL as an inverse-return short simulation; `--allow-
 
 ## Reproducible walk-forward example
 
-Run this in a fresh checkout with Python 3.12 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Dependency installation needs internet access. The checks use local fixtures and require no market-data, LLM, or Alpaca credentials.
+Try it offline with Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). The check grades six decisions on synthetic prices and verifies paper-order reconciliation with a fake broker. No API keys are needed. [Test dataset](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/scripts/check_backtest.py#L285-L435)
 
 ```bash
 git clone https://github.com/kingabzpro/BetterTradingAgents.git
@@ -37,21 +37,13 @@ uv sync --locked
 uv run --locked test backtest broker_sync
 ```
 
-- **Dataset.** The mock pipeline replays three decision dates for NVDA and AMD, 21 calendar days apart, with a 21-day grading horizon. The check generates weekday price and volume data for the two tickers and a synthetic SPY close series. It also supplies dated news fixtures and verifies that future news is excluded. The date grid is relative to the day the check runs. [Dataset generator and replay check](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/scripts/check_backtest.py#L285-L435)
-- **Baselines.** Buy and hold measures the return from owning shares across the replay. The deterministic momentum rule sees the same snapshots and uses the same grading and costs as the mock pipeline. The fixture report shows gross buy-and-hold returns and compares each positioned decision's net return with gross SPY over the same window. [Report calculations](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/app/backtest/run.py#L224-L269)
-- **Costs.** Each positioned decision pays 5 basis points per side, or 0.10 percentage points round trip. For example, the fixture checks that a BUY from 100 to 110 earns 9.90% net and 9.40 percentage points above SPY's 0.50% return. HOLD and long-only SELL score zero. The model uses closing prices and a flat cost, with no separate spread, slippage, borrow, or liquidity model. [Grading code](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/app/backtest/grade.py#L45-L101)
-- **Expected result.** The smoke test checks six graded decisions, the baseline calculations, and the snapshot hashes in the manifest. It runs the same replay again from its temporary cache and verifies identical results and manifest contents apart from the generation timestamp. This fixture demonstrates the mechanics of the replay.
-
-For a historical-market run, use the quickstart above. It fetches daily Yahoo Finance data through yfinance for NVDA, AMD, META, and SPY, plus historical headlines when Finnhub is configured. Keep the report, manifest, and cache together to preserve the inputs for a rerun.
-
 ### Live GLM-5.4 results
 
-I ran `zai-org/GLM-5.4` through Modal's live API on December 5, 2026 UTC. The endpoint returned 54 successful responses for the Fast pipeline's technical, forecast, and manager agents. All 18 decisions were graded.
-
+The live Fast run made 54 Modal API calls and graded 18 decisions. It used Yahoo Finance prices for NVDA, AMD, META and SPY, plus dated Finnhub headlines. Decisions were 21 days apart, with a 21-day grading horizon.
 
 #### What if you just held the stocks?
 
-Put a third of $10,000 into each of NVDA, AMD and META at the first execution close. Keep those shares through July 6, with no rebalancing. On the full run that basket gained **58.92% after costs**, ahead of GLM-5.4's **44.31%**. The rule-based agents finished at **61.45%**. Starting over on May 4, GLM gained **23.21%** and the basket gained **19.45%**.
+Each strategy starts with $10,000 and pays 5 basis points per side. The stock basket splits the cash equally across NVDA, AMD and META and holds the shares. Signals use the next available close. The full run starts March 2, the later run starts May 4, and both end July 6, 2026.
 
 | Strategy | Full net return | Full ending value | Full max drawdown | Later net return | Later max drawdown |
 |---|---:|---:|---:|---:|---:|
@@ -61,15 +53,32 @@ Put a third of $10,000 into each of NVDA, AMD and META at the first execution cl
 | Buy and hold · NVDA, AMD, META | +58.92% | $15,892.40 | 12.56% | +19.45% | 11.38% |
 | Buy and hold · SPY | +9.93% | $10,992.71 | 7.72% | +4.80% | 4.49% |
 
-The full run goes from the March 2 close to the July 6 close. The later run starts fresh at the May 4 close and ends July 6. Each strategy starts with $10,000 and pays 5 basis points each time it buys or sells, including liquidation at the end. The stock strategies start with one-third of the capital allocated to each ticker. SPY uses the entire amount. The portfolios use fractional shares, with no leverage or transfers between tickers.
+### Run it with your model
 
-For the three signal strategies, a BUY invests that ticker's allocation from the first trading close on or after the signal. A consecutive BUY keeps the position in place. Under the original replay's long-only scoring, SELL and HOLD mean no position for the coming window, so the funded version exits any existing position on either signal. Once a position is closed, the proceeds stay with that ticker for its next BUY. We mark the portfolios to market at each daily close to calculate drawdown. These are hypothetical fills at closing prices using the saved live-run decisions, with no new model calls or broker orders.
+Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` for an OpenAI-compatible provider. Use an open model such as GLM-5.4 on Modal or a proprietary model such as GPT through OpenAI.
 
-#### Decision-level diagnostics
+```bash
+uv run --locked python -m app.backtest --tickers NVDA,AMD,META \
+  --start 2026-03-01 --end 2026-06-30 --step 21 --horizon 21 \
+  --holdout 2026-05-01 --depth fast --llm --name glm54
+```
 
-The app's original report grades windows individually. In the later slice, GLM took four positions and all four were profitable. AMD accounted for three of those positions and about 89% of the summed net returns. Four positions fall well short of the project's 30-position minimum for evaluating an edge.
+Choose `--depth fast` (3 agents), `pro` (7), or `max` (10). The CLI estimates calls before the run. Replay can skip some agents.
 
-The replay uses daily Yahoo Finance prices via yfinance for NVDA, AMD, META and SPY. It reuses the 18 historical snapshots from the quickstart, including dated Finnhub headlines, and grades both pipelines on the same entry and exit prices. Six decision dates run from March 1 to June 14 at 21-day intervals. The nominal horizon is 21 calendar days, with exits at the first available close on or after the target date. The May 1 cutoff splits the dates for reporting. This historical comparison cannot rule out model memorization or test the effect of prompt tuning. Fundamentals are excluded, and positioned trades pay 10 basis points round trip. Cash scores zero.
+API prices vary by provider. At example rates of $1 per million input tokens and $4 per million output tokens, a call with 2,000 input and 500 output tokens costs **$0.004**. With one call per agent, Fast, Pro and Max would cost **$0.012, $0.028 and $0.040** per decision.
+
+Keep the report, manifest, and price cache for reruns. Live model responses can vary.
+
+### How paper orders are tracked
+
+The replay sends no orders. The app links Alpaca paper orders to research runs in SQLite, reconciles status and fills by client order ID, and shows them on the Trades page. [Trades walkthrough](https://github.com/kingabzpro/BetterTradingAgents/wiki/Usage#paper-trading-with-alpaca-optional)
+
+<details>
+<summary>Detailed scores, fill rules and all 18 decisions</summary>
+
+The funded table prices entries and exits at the first trading close on or after each signal. BUY opens or keeps that ticker’s position. SELL and HOLD are flat for the window. Each ticker has its own allocation, and open positions are liquidated at the end. The fee covers simulated trading. There’s no separate spread or slippage charge.
+
+The app’s decision report uses individual windows, which can overlap, and enters at the close on or before the signal. Its compounded score can differ from a funded portfolio return. GLM took four positions in the later slice, and three AMD positions supplied about 89% of summed net returns.
 
 **Later dates · May 3 to June 14**
 
@@ -87,8 +96,7 @@ The replay uses daily Yahoo Finance prices via yfinance for NVDA, AMD, META and 
 | Momentum | 18 | 7 / 0 / 11 | 7 | 42.9% | +0.79% | +0.19 | -2.93 to +3.24 | +14.06% | 0.95 | 4.80% |
 | Mock agents | 18 | 8 / 4 / 6 | 8 | 87.5% | +7.68% | +13.59 | +4.88 to +23.52 | +237.14% | 2.48 | 1.32% |
 
-<details>
-<summary>Earlier dates and per-ticker results</summary>
+**Earlier dates and per-ticker results**
 
 **Earlier dates · March 1 to April 12**
 
@@ -108,12 +116,7 @@ The replay uses daily Yahoo Finance prices via yfinance for NVDA, AMD, META and 
 
 Gross SPY buy and hold for the full span was **+10.10%**.
 
-</details>
-
-Mean net includes cash windows. Hit rate and mean alpha use positioned windows only, with alpha measured against gross SPY over the matching window. The 95% interval resamples individual decisions, which can move together. The compounded score, Sharpe and drawdown describe the sequence of decisions. For example, the +170.00% score compounds overlapping windows at full weight. The Sunday signals also use the preceding close as entry even though an order placed after the signal couldn't get that fill. Use the funded portfolio table above to compare strategies on the same starting capital.
-
-<details>
-<summary>All 18 decisions and matched momentum calls</summary>
+**All 18 decisions and matched momentum calls**
 
 | Signal date | Ticker | GLM call | Confidence | Entry close | Exit close | GLM net | SPY | GLM alpha (pp) | Momentum call | Momentum net |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|---:|
@@ -137,26 +140,6 @@ Mean net includes cash windows. Hit rate and mean alpha use positioned windows o
 | 2026-06-14 | NVDA | HOLD | 0.50 | 204.63 | 195.02 | 0.00% | +1.55% | — | BUY | -4.80% |
 
 </details>
-
-**Run the live example**
-
-Use the pinned checkout above and set `MODAL_BASE_URL` to the OpenAI-compatible `/v1` URL for your deployment. Keep `MODAL_API_KEY` in your environment. Run from a fresh checkout without per-agent model overrides.
-
-```bash
-: "${MODAL_BASE_URL:?Set your Modal /v1 URL}" "${MODAL_API_KEY:?Set your Modal API key}"
-PYTHON_DOTENV_DISABLED=1 LLM_BASE_URL="$MODAL_BASE_URL" LLM_API_KEY="$MODAL_API_KEY" \
-LLM_MODEL="zai-org/GLM-5.4" LLM_TEMPERATURE=0 LLM_TIMEOUT_SECONDS=180 LLM_CONCURRENCY=3 \
-uv run --locked python -m app.backtest --tickers NVDA,AMD,META --start 2026-03-01 \
-  --end 2026-06-30 --step 21 --horizon 21 --depth fast --holdout 2026-05-01 \
-  --seed 7 --llm --name glm54 --out backtests/glm54
-```
-
-The CLI asks before sending paid requests. It writes the Markdown report, decision JSON and a manifest with the code revision and 18 snapshot fingerprints. The live and mock manifests for the run above have matching fingerprints. Keep the cache with the manifest for a same-data rerun. Historical feeds can be revised and live responses can vary between runs. The replay sends zero broker orders.
-
-
-### How paper orders are tracked
-
-The historical replay writes reports and a manifest. It sends zero orders. When the app submits an Alpaca paper order, it first inserts a row in the local SQLite `broker_orders` table. The row records the client order ID, research run ID, ticker, side, quantity, and decision details. The app reconciles by client order ID and saves Alpaca's order ID, status, filled quantity, and average fill price. The Trades page and the local `GET /api/broker/orders` endpoint show those records. The offline `broker_sync` check uses a fake broker to demonstrate recovery of pending orders, partial-fill updates, and drift detection. [Trades walkthrough](https://github.com/kingabzpro/BetterTradingAgents/wiki/Usage#paper-trading-with-alpaca-optional) · [Broker reconciliation check](https://github.com/kingabzpro/BetterTradingAgents/blob/288f4d33fa8ba2f46941f8a8f719d12cc682c82f/scripts/check_broker_sync.py)
 
 ## What a replay date can see
 
